@@ -1,0 +1,28 @@
+{% extends "base.html" %}{% from "_macros.html" import cover, csrf %}
+{% block title %}Lending{% endblock %}
+{% block content %}
+<h1>Books lent to friends</h1>
+<p class="muted" style="margin:4px 0 18px">Who has which of your books, and since when.</p>
+<div class="card">
+{% if loans %}
+<table class="tbl"><tr><th></th><th>Book</th><th>Borrower</th><th>Date</th><th></th></tr>
+{% for l in loans %}
+<tr><td style="width:50px"><div style="width:38px">{{ cover(l.book) }}</div></td>
+<td><a href="{{ url_for('books.detail', book_id=l.book.id) }}">{{ l.book.title }}</a><div class="small muted">{{ l.book.authors }}</div></td>
+<td>{{ l.borrower_name }}{% if l.borrower_email %}<div class="small"><a class="link-y" href="mailto:{{ l.borrower_email }}?subject=Book: {{ l.book.title }}">{{ l.borrower_email }}</a></div>{% endif %}</td>
+<td>{{ l.lent_on.strftime('%d %b %Y') if l.lent_on else 'unknown' }}</td>
+<td><form method="post" action="{{ url_for('books.return_book', book_id=l.book.id) }}">{{ csrf() }}<button class="btn sm primary">Returned</button></form></td></tr>
+{% endfor %}</table>
+{% else %}<div class="empty">No books are lent out right now.</div>{% endif %}
+</div>
+<div class="card" style="margin-top:20px;max-width:860px">
+  <h3>Lend a book</h3>
+  <form method="post" id="lend-form" class="row wrap" style="margin-top:12px" onsubmit="this.action='/books/'+this.book.value+'/lend'">{{ csrf() }}
+    <select name="book" required style="flex:2;min-width:220px">{% for b in books %}<option value="{{ b.id }}">{{ b.title }}</option>{% endfor %}</select>
+    <input name="borrower_name" placeholder="Borrower name" required style="flex:1">
+    <input name="borrower_email" placeholder="Email (optional)" style="flex:1">
+    <input type="date" name="lent_on" value="{{ today.isoformat() }}" max="{{ today.isoformat() }}" title="Date lent" style="flex:none">
+    <button class="btn primary">Lend</button>
+  </form>
+</div>
+{% endblock %}

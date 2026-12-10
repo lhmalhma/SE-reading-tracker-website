@@ -1,0 +1,14 @@
+{% extends "auth/_layout.html" %}{% block title %}Create account{% endblock %}{% block form %}
+<h1>Create account</h1>
+<form method="post" novalidate>{{ csrf() }}
+  <div class="field"><label>Full name</label><input name="full_name" value="{{ form.get('full_name','') }}" required></div>
+  <div class="field"><label>Email</label><input type="email" name="email" value="{{ form.get('email','') }}" required></div>
+  <div class="field"><label>Phone (optional)</label><input name="phone" value="{{ form.get('phone','') }}"></div>
+  <div class="form-grid">
+    <div class="field"><label>Password</label><input type="password" name="password" required placeholder="8+ letters & numbers"></div>
+    <div class="field"><label>Confirm</label><input type="password" name="confirm" required></div>
+  </div>
+  <button class="btn primary">Create account</button>
+</form>
+<p class="auth-alt">Have an account? <a class="link-y" href="{{ url_for('auth.login') }}">Sign in</a></p>
+{% endblock %}

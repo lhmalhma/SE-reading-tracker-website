@@ -1,0 +1,10 @@
+{% extends "auth/_layout.html" %}{% block title %}Forgot password{% endblock %}{% block form %}
+<h1>Reset password</h1>
+<form method="post">{{ csrf() }}
+  <div class="field"><label>Email or phone</label><input name="identifier" required autofocus></div>
+  <button class="btn primary">Send reset link</button>
+</form>
+{% if reset_link %}<div class="demo-hint"><b class="yellow">Prototype mode:</b> no mail server is configured, so here is your link (also printed in the server console):<br>
+<a class="link-y" href="{{ reset_link }}" style="word-break:break-all">{{ reset_link }}</a></div>{% endif %}
+<p class="auth-alt"><a class="link-y" href="{{ url_for('auth.login') }}">← Back to sign in</a></p>
+{% endblock %}

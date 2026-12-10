@@ -1,0 +1,31 @@
+{% extends "base.html" %}{% from "_macros.html" import meta_cover %}
+{% block title %}Discover{% endblock %}
+{% macro result_card(m, owned) -%}
+<div class="book-card">
+  {% if m.link %}<a href="{{ m.link }}" target="_blank" rel="noopener">{{ meta_cover(m) }}</a>{% else %}{{ meta_cover(m) }}{% endif %}
+  <div class="book-meta">
+    <div class="book-title">{{ m.title }}</div>
+    <div class="book-author">{{ m.authors|join(', ') or 'Unknown' }}{% if m.year %} · {{ m.year }}{% endif %}</div>
+    <div class="book-foot">
+      {% if owned %}<span class="pill finished">In your library</span>
+      {% else %}<a class="btn sm primary" href="{{ url_for('books.new_book', title=m.title, authors=m.authors|join(', '), year=m.year or '', page_count=m.page_count or '', isbn=m.isbn or '', publisher=m.publisher or '', cover_url=m.cover_url or '', description=(m.description or '')[:600], category=(m.categories[0] if m.categories else 'General')[:60], language=m.language or 'English') }}">+ Add</a>{% endif %}
+      <span class="small muted">{{ 'OL' if m.source=='openlibrary' else 'GB' }}</span>
+    </div>
+  </div>
+</div>
+{%- endmacro %}
+{% block content %}
+<div class="section-head"><div><h1>Discover new books</h1><p class="muted" style="margin:4px 0 0">Search millions of books via Open Library and Google Books, or browse suggestions based on what you read.</p></div></div>
+<form class="filters" method="get"><input type="text" name="q" value="{{ query }}" placeholder="Title, author, subject or ISBN…" autofocus><button class="btn primary">Search online</button></form>
+{% if error %}<div class="card flat" style="border-left:4px solid var(--red);margin-bottom:20px">{{ error }}</div>{% endif %}
+{% if query %}
+  <h2 style="margin-bottom:14px">Results for “{{ query }}”</h2>
+  {% if results %}<div class="books-row">{% for m, owned in results %}{{ result_card(m, owned) }}{% endfor %}</div>
+  {% elif not error %}<div class="card flat empty">No books found. Try fewer words or an author name.</div>{% endif %}
+{% else %}
+  {% for title, items in sections %}
+  <section class="section"><div class="section-head"><h2>{{ title }}</h2></div>
+    <div class="books-row">{% for m, owned in items %}{{ result_card(m, owned) }}{% endfor %}</div></section>
+  {% else %}{% if not error %}<div class="card flat empty">Add and read a few books to get personal suggestions.</div>{% endif %}{% endfor %}
+{% endif %}
+{% endblock %}

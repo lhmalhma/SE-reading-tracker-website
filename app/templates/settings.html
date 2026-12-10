@@ -1,0 +1,24 @@
+{% extends "base.html" %}{% from "_macros.html" import csrf %}
+{% block title %}Settings{% endblock %}
+{% block content %}
+<h1>Account settings</h1>
+<div class="stats-grid" style="margin-top:18px;max-width:1000px">
+  <div class="card span-6"><h3 style="margin-bottom:14px">Profile & goal</h3>
+    <form method="post">{{ csrf() }}<input type="hidden" name="action" value="profile">
+      <div class="field"><label>Full name</label><input name="full_name" value="{{ current_user.full_name }}"></div>
+      <div class="field"><label>Email (sign-in)</label><input value="{{ current_user.email }}" disabled></div>
+      <div class="field"><label>Phone (sign-in)</label><input value="{{ current_user.phone or '—' }}" disabled></div>
+      <div class="field"><label>Books I want to finish this year</label><input type="number" name="yearly_goal" min="1" max="500" value="{{ current_user.yearly_goal }}"></div>
+      <div class="field"><label>Favourite quote</label><input name="favourite_quote" value="{{ current_user.favourite_quote or '' }}" maxlength="255"></div>
+      <button class="btn primary">Save</button></form></div>
+  <div class="card span-6"><h3 style="margin-bottom:14px">Change password</h3>
+    <form method="post">{{ csrf() }}<input type="hidden" name="action" value="password">
+      <div class="field"><label>Current password</label><input type="password" name="current"></div>
+      <div class="field"><label>New password</label><input type="password" name="new"></div>
+      <div class="field"><label>Confirm new password</label><input type="password" name="confirm"></div>
+      <button class="btn primary">Change password</button></form>
+    <h3 style="margin:26px 0 8px">Data</h3>
+    <p class="small muted">Export your library as JSON via the REST API: <a class="link-y" href="{{ url_for('api.list_books') }}">/api/books</a></p>
+  </div>
+</div>
+{% endblock %}

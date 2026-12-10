@@ -1,0 +1,39 @@
+{% from "_icons.html" import icon %}{% from "_macros.html" import csrf %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>{% block title %}Home{% endblock %} · Garden of Words</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+  <meta name="csrf-token" content="{{ csrf_token() }}">
+</head>
+<body>
+{% set ep = request.endpoint or '' %}
+<div class="shell">
+  <nav class="sidebar">
+    <a class="logo" href="{{ url_for('main.dashboard') }}" title="Garden of Words">{{ icon('logo') }}</a>
+    {% for ep_name, ic, tip in [('main.dashboard','home','Home'),('books.library','library','My library'),('discover.discover','discover','Discover'),('main.stats','stats','Reading stats'),('main.lending','lend','Lending'),('books.new_book','add','Add a book'),('main.settings','settings','Settings')] %}
+      <a class="side-link {{ 'active' if ep == ep_name }}" href="{{ url_for(ep_name) }}">{{ icon(ic) }}<span class="tip">{{ tip }}</span></a>
+    {% endfor %}
+    <div class="spacer"></div>
+    <form method="post" action="{{ url_for('auth.logout') }}">{{ csrf() }}<button class="side-link" title="Sign out">{{ icon('logout') }}<span class="tip">Sign out</span></button></form>
+  </nav>
+  <main class="main">
+    <header class="topbar">
+      <div class="tabs">
+        <a href="{{ url_for('main.dashboard') }}" class="{{ 'active' if ep=='main.dashboard' }}">Home</a>
+        <a href="{{ url_for('books.library') }}" class="{{ 'active' if ep.startswith('books.') }}">My Library</a>
+        <a href="{{ url_for('discover.discover') }}" class="{{ 'active' if ep.startswith('discover') }}">Discover</a>
+        <a href="{{ url_for('main.stats') }}" class="{{ 'active' if ep=='main.stats' }}">Insights</a>
+      </div>
+      <form class="search" action="{{ url_for('books.library') }}">{{ icon('search') }}<input name="q" placeholder="Search your books, authors, topics…" value="{{ request.args.get('q','') if ep=='books.library' else '' }}"></form>
+      <a class="user-chip" href="{{ url_for('main.settings') }}"><span>{{ current_user.full_name }}</span><span class="avatar">{{ current_user.initials }}</span></a>
+    </header>
+    {% block content %}{% endblock %}
+  </main>
+</div>
+{% include "_flashes.html" %}
+<script src="{{ url_for('static', filename='js/app.js') }}"></script>
+{% block scripts %}{% endblock %}
+</body>
+</html>

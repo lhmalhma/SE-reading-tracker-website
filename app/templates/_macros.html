@@ -1,0 +1,36 @@
+{% macro cover(book, cls='') -%}
+<div class="cover {{ cls }}"{% if not book.cover_local and book.metadata_status in ('pending', 'error') %} data-fetch-cover="{{ book.id }}"{% endif %}>
+  <div class="fallback" style="background:{{ book.title|cover_bg }}"><b>{{ book.title }}</b><span>{{ book.authors or '' }}</span></div>
+  {% if book.cover_src %}<img src="{{ book.cover_src }}" alt="Cover of {{ book.title }}" loading="lazy" onerror="this.remove()">{% endif %}
+</div>
+{%- endmacro %}
+
+{% macro meta_cover(m) -%}
+<div class="cover">
+  <div class="fallback" style="background:{{ m.title|cover_bg }}"><b>{{ m.title }}</b><span>{{ m.authors|join(', ') }}</span></div>
+  {% if m.cover_url %}<img src="{{ m.cover_url }}" alt="" loading="lazy" onerror="this.remove()">{% endif %}
+</div>
+{%- endmacro %}
+
+{% macro stars(n) -%}
+<span class="stars">{% for i in range(1,6) %}<span class="{{ '' if n and i <= n else 'off' }}">★</span>{% endfor %}</span>
+{%- endmacro %}
+
+{% macro book_card(book, added=False) -%}
+<a class="book-card" href="{{ url_for('books.detail', book_id=book.id) }}">
+  {{ cover(book) }}
+  <div class="book-meta">
+    <div class="book-title">{{ book.title }}</div>
+    <div class="book-author">{{ book.authors or 'Unknown author' }}</div>
+    <div class="book-foot">
+      {% if added %}<span class="muted">Added {{ book.created_at.strftime('%d %b') }}</span>
+      {% elif book.status == 'reading' %}<div class="progress grow"><i style="width:{{ book.progress_percent }}%"></i></div><span class="yellow" style="margin-left:6px">{{ book.progress_percent }}%</span>
+      {% elif book.rating %}{{ stars(book.rating) }}
+      {% else %}<span class="pill {{ book.status }}">{{ book.status_enum.label }}</span>{% endif %}
+      {% if book.is_favourite %}<span class="yellow">♥</span>{% endif %}
+    </div>
+  </div>
+</a>
+{%- endmacro %}
+
+{% macro csrf() %}<input type="hidden" name="_csrf" value="{{ csrf_token() }}">{% endmacro %}

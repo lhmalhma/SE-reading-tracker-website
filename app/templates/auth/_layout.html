@@ -1,0 +1,22 @@
+{% from "_icons.html" import icon %}{% from "_macros.html" import csrf %}
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>{% block title %}Sign in{% endblock %} · Garden of Words</title>
+<link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}"></head>
+<body class="auth-bg" style="--auth-img:url('{{ url_for('static', filename='img/login-bg.jpg') }}')">
+<canvas id="snow" aria-hidden="true"></canvas>
+<main class="auth-center">
+  <a class="auth-brand" href="{{ url_for('auth.login') }}">
+    <span class="auth-logo">{{ icon('logo') }}</span>
+    <span class="auth-name">Garden of Words</span>
+  </a>
+  <div class="auth-card">{% block form %}{% endblock %}</div>
+</main>
+<footer class="auth-footer">
+  <span>Contact: <a href="mailto:{{ contact_email }}">{{ contact_email }}</a></span>
+  <span>© {{ current_year }} Garden of Words. All rights reserved.</span>
+</footer>
+{% include "_flashes.html" %}
+<script src="{{ url_for('static', filename='js/app.js') }}"></script>
+<script src="{{ url_for('static', filename='js/snow.js') }}"></script>
+</body></html>

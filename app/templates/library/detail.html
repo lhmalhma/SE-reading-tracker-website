@@ -1,0 +1,88 @@
+{% extends "base.html" %}{% from "_macros.html" import cover, stars, csrf %}
+{% block title %}{{ book.title }}{% endblock %}
+{% block content %}
+<a class="link-y" href="{{ url_for('books.library') }}">← Back to library</a>
+<div class="detail" style="margin-top:16px">
+  <div>
+    {{ cover(book) }}
+    <div style="margin-top:16px;display:flex;flex-direction:column;gap:8px">
+      <form method="post" action="{{ url_for('books.favourite', book_id=book.id) }}">{{ csrf() }}<button class="btn ghost" style="width:100%;justify-content:center">{{ '♥ In favourites' if book.is_favourite else '♡ Add to favourites' }}</button></form>
+      <a class="btn" style="justify-content:center" href="{{ url_for('books.edit', book_id=book.id) }}">✎ Edit details</a>
+      <form method="post" action="{{ url_for('books.refresh_metadata', book_id=book.id) }}">{{ csrf() }}<button class="btn" style="width:100%;justify-content:center" title="Fetch cover & metadata again">⟳ Refresh from book APIs</button></form>
+      <form method="post" action="{{ url_for('books.delete', book_id=book.id) }}" data-confirm="Delete “{{ book.title }}” and its reading history? This cannot be undone.">{{ csrf() }}<button class="btn danger" style="width:100%;justify-content:center">🗑 Delete book</button></form>
+    </div>
+  </div>
+  <div>
+    <span class="pill {{ book.status }}">{{ book.status_enum.label }}</span>
+    <h1 style="margin:10px 0 6px;font-size:30px">{{ book.title }}</h1>
+    <div class="muted" style="font-size:15px">{{ book.authors or 'Unknown author' }}</div>
+    <div class="row" style="margin:12px 0">{{ stars(book.rating) }}<span class="muted small">{{ book.rating ~ '/5' if book.rating else 'Not rated yet' }}</span></div>
+
+    <div class="stats-grid" style="margin-top:18px">
+      <div class="card span-7">
+        <h3>Reading progress</h3>
+        <div class="row" style="margin:14px 0 8px"><div class="progress grow" style="height:9px"><i style="width:{{ book.progress_percent }}%"></i></div><b class="yellow">{{ book.progress_percent }}%</b></div>
+        <div class="small muted">Page {{ book.current_page or 0 }} of {{ book.page_count or 'unknown' }}
+          {% if book.started_at %} · started {{ book.started_at.strftime('%d %b %Y') }}{% endif %}
+          {% if book.finished_at %} · finished {{ book.finished_at.strftime('%d %b %Y') }}{% endif %}
+          {% if eta %} · estimated finish <b class="yellow">{{ eta.strftime('%d %b %Y') }}</b>{% endif %}</div>
+        <form method="post" action="{{ url_for('books.progress', book_id=book.id) }}" class="row wrap" style="margin-top:14px">{{ csrf() }}
+          <div><label>I'm now on page</label><input type="number" name="current_page" min="0" {% if book.page_count %}max="{{ book.page_count }}"{% endif %} value="{{ book.current_page or 0 }}" style="width:110px"></div>
+          <div class="grow"><label>Note (optional)</label><input name="note" style="width:100%" maxlength="300"></div>
+          <button class="btn primary" style="align-self:flex-end">Save progress</button>
+        </form>
+        <div class="row wrap" style="margin-top:14px;gap:8px">
+          {% for v,l in ReadingStatus.choices() if v != book.status %}
+          <form method="post" action="{{ url_for('books.status', book_id=book.id) }}">{{ csrf() }}<input type="hidden" name="status" value="{{ v }}"><button class="btn sm ghost">→ {{ l }}</button></form>
+          {% endfor %}
+        </div>
+      </div>
+      <div class="card span-5">
+        <h3>Your rating</h3>
+        <form method="post" action="{{ url_for('books.rate', book_id=book.id) }}" style="margin-top:8px">{{ csrf() }}
+          <div class="star-input">{% for i in range(5,0,-1) %}<input type="radio" id="s{{ i }}" name="rating" value="{{ i }}" {{ 'checked' if book.rating == i }}><label for="s{{ i }}">★</label>{% endfor %}</div>
+          <textarea name="review" placeholder="What did you think?" style="margin:8px 0">{{ book.review or '' }}</textarea>
+          <button class="btn sm primary">Save rating</button>
+        </form>
+      </div>
+
+      <div class="card span-7">
+        <h3>About this book</h3>
+        <p style="line-height:1.6;color:#cfe0de">{{ book.description or 'No description yet. Press “Refresh from book APIs” or edit the book to add one.' }}</p>
+        <div class="meta-table">
+          <div>Subject</div><div>{{ book.category }}{% if book.subcategory %} · {{ book.subcategory }}{% endif %}</div>
+          <div>Language</div><div>{{ book.language }}</div>
+          <div>Year</div><div>{{ book.year or '—' }}</div>
+          <div>Pages</div><div>{{ book.page_count or '—' }}</div>
+          <div>ISBN</div><div>{{ book.isbn or '—' }}</div>
+          <div>Publisher</div><div>{{ book.publisher or '—' }}</div>
+          <div>Keywords</div><div>{{ book.keywords or '—' }}</div>
+          <div>Metadata source</div><div>{% if book.external_link %}<a class="link-y" href="{{ book.external_link }}" target="_blank" rel="noopener">{{ book.external_source }}</a>{% else %}{{ {'pending':'not fetched yet','not_found':'no match found','error':'API unreachable last time','ok':book.external_source}.get(book.metadata_status, '—') }}{% endif %}</div>
+        </div>
+      </div>
+      <div class="card span-5">
+        <h3>Lending</h3>
+        {% set loan = book.active_loan %}
+        {% if loan %}
+          <p>Lent to <b>{{ loan.borrower_name }}</b>{% if loan.borrower_email %} ({{ loan.borrower_email }}){% endif %}{% if loan.lent_on %} on {{ loan.lent_on.strftime('%d %b %Y') }}{% endif %}.</p>
+          <form method="post" action="{{ url_for('books.return_book', book_id=book.id) }}">{{ csrf() }}<button class="btn sm primary">Mark as returned</button></form>
+        {% else %}
+          <form method="post" action="{{ url_for('books.lend', book_id=book.id) }}" style="margin-top:8px">{{ csrf() }}
+            <div class="field"><input name="borrower_name" placeholder="Borrower name" style="width:100%"></div>
+            <div class="field"><input name="borrower_email" placeholder="Borrower email (optional)" style="width:100%"></div>
+            <div class="field"><label>Date</label><input type="date" name="lent_on" value="{{ today.isoformat() }}" max="{{ today.isoformat() }}" style="width:100%"></div>
+            <button class="btn sm">Lend this book</button></form>
+        {% endif %}
+        {% if book.loans|length > (1 if loan else 0) %}<div class="small muted" style="margin-top:12px">History: {% for l in book.loans if l.returned_on %}{{ l.borrower_name }} ({{ l.returned_on.strftime('%d/%m/%Y') }}){{ ', ' if not loop.last }}{% endfor %}</div>{% endif %}
+      </div>
+
+      <div class="card span-12">
+        <h3>Reading history</h3>
+        {% if sessions %}<table class="tbl" style="margin-top:8px"><tr><th>Date</th><th>Pages</th><th>Note</th></tr>
+          {% for s in sessions %}<tr><td>{{ s.day.strftime('%a %d %b %Y') }}</td><td>{{ s.pages }}</td><td class="muted">{{ s.note or '' }}</td></tr>{% endfor %}</table>
+        {% else %}<p class="muted">No sessions logged yet.</p>{% endif %}
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

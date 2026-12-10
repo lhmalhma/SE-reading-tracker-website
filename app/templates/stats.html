@@ -1,0 +1,37 @@
+{% extends "base.html" %}{% from "_macros.html" import cover, stars %}
+{% block title %}Insights{% endblock %}
+{% set palette = ['#fbd25e','#5fd3a0','#6cc4ff','#ff9f6b','#c79bff','#ff7b9c','#9fd3c7','#e0e36a','#8eaaa8','#5a8f8c'] %}
+{% block content %}
+<div class="section-head"><div><h1>Your reading insights</h1><p class="muted" style="margin:4px 0 0">A quick look at your library.</p></div></div>
+
+<div class="kpis">
+  <div class="kpi"><div class="muted small">Finished in {{ goal.year }}</div><div class="v">{{ goal.done }} <small>/ {{ goal.target }} goal</small></div><div class="progress" style="margin-top:8px"><i style="width:{{ goal.percent }}%"></i></div></div>
+  <div class="kpi"><div class="muted small">Books in library</div><div class="v">{{ total }}</div></div>
+  <div class="kpi"><div class="muted small">Currently reading</div><div class="v">{{ counts.reading }}</div></div>
+  <div class="kpi"><div class="muted small">Average rating</div><div class="v">{{ avg_rating or '—' }} <small>★</small></div></div>
+</div>
+
+<div class="stats-grid">
+  <div class="card span-8">
+    <div class="section-head"><h3>Books finished per month · {{ goal.year }}</h3></div>
+    {% set fm = (finished_months|map(attribute=1)|max) or 1 %}
+    <div class="bars">{% for m, n in finished_months %}<div class="b"><em>{{ n if n }}</em><i class="{{ 'dim' if loop.index0 > today.month - 1 }}" style="height:{{ (100*n/fm)|round }}%"></i>{{ m }}</div>{% endfor %}</div>
+  </div>
+  <div class="card span-4">
+    <h3 style="margin-bottom:16px">Reading status</h3>
+    {% set st = [('Finished', counts.finished, 'var(--green)'), ('Reading', counts.reading, 'var(--yellow)'), ('Want to read', counts.want_to_read, 'var(--blue)'), ('Paused', counts.abandoned, 'var(--red)')] %}
+    {% set sm = (st|map(attribute=1)|max) or 1 %}
+    {% for name, n, color in st %}<div class="hbar" style="grid-template-columns:96px 1fr 30px"><span>{{ name }}</span><div class="track"><i style="width:{{ 100*n/sm }}%;background:{{ color }}"></i></div><span class="muted">{{ n }}</span></div>{% endfor %}
+  </div>
+
+  <div class="card span-6">
+    <h3 style="margin-bottom:14px">Library by subject</h3>
+    {% set items = categories[:6] %}
+    {% for name, n in items %}<div class="hbar" style="grid-template-columns:150px 1fr 30px"><span>{{ name|category_icon }} {{ name }}</span><div class="track"><i style="width:{{ 100*n/(items[0][1] or 1) }}%;background:{{ palette[loop.index0 % 10] }}"></i></div><span class="muted">{{ n }}</span></div>{% endfor %}
+  </div>
+  <div class="card span-6">
+    <h3 style="margin-bottom:12px">Your top-rated books</h3>
+    <div class="mini-list">{% for b in top_rated %}<a class="mini" href="{{ url_for('books.detail', book_id=b.id) }}">{{ cover(b) }}<div class="grow"><div class="t">{{ b.title }}</div><div class="small muted">{{ b.authors }}</div></div>{{ stars(b.rating) }}</a>{% else %}<span class="muted">Rate some books to see them here.</span>{% endfor %}</div>
+  </div>
+</div>
+{% endblock %}
