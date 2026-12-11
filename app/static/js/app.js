@@ -10,6 +10,14 @@
     f.addEventListener('submit', function (e) { if (!confirm(f.dataset.confirm)) e.preventDefault(); });
   });
 
+  // phone fields accept digits only (max 10)
+  document.querySelectorAll('input[data-digits]').forEach(function (input) {
+    input.addEventListener('input', function () {
+      var clean = input.value.replace(/\D/g, '').slice(0, 10);
+      if (clean !== input.value) input.value = clean;
+    });
+  });
+
   // show / hide password
   document.querySelectorAll('[data-toggle-password]').forEach(function (btn) {
     btn.addEventListener('click', function () {
@@ -46,74 +54,31 @@
   }
   nextCover(); nextCover();
 
-  // Add-book page: search first (our REST endpoint /api/metadata/search), then fill in personal details
-  var lookup = document.getElementById('lookup');
-  if (!lookup) return;
-  var box = document.getElementById('lookup-results');
-  var status = document.getElementById('lookup-status');
-  var stepSearch = document.getElementById('step-search');
-  var stepDetails = document.getElementById('step-details');
-  var metaDetails = document.getElementById('meta-details');
-  var timer = null;
-  function set(id, v) { var el = document.getElementById(id); if (el) el.value = (v === null || v === undefined) ? '' : v; }
-  function showDetails(m) {
-    stepSearch.hidden = true; stepDetails.hidden = false;
-    var img = document.getElementById('p-cover');
-    if (m && m.cover_url) { img.src = m.cover_url; img.hidden = false; } else { img.hidden = true; img.removeAttribute('src'); }
-    document.getElementById('p-title').textContent = m ? m.title : 'New book';
-    document.getElementById('p-meta').textContent = m
-      ? [(m.authors || []).join(', '), m.year, m.page_count ? m.page_count + ' pages' : ''].filter(Boolean).join(' · ')
-      : 'Fill in the book details below.';
-    window.scrollTo({ top: 0, behavior: 'smooth' });
+  // Discover: "+ Add" opens a small dialog to set status / page / rating, then adds without leaving the page
+  var dlg = document.getElementById('add-dialog');
+  if (!dlg) return;
+  function field(name) { return dlg.querySelector('[data-f="' + name + '"]'); }
+  function openAdd(book) {
+    var manual = !book;
+    book = book || {};
+    ['title', 'authors', 'year', 'page_count', 'isbn', 'publisher', 'cover_url', 'description', 'category', 'language']
+      .forEach(function (k) { var el = field(k); if (el) el.value = book[k] == null ? '' : book[k]; });
+    if (manual) { field('category').value = 'General'; field('language').value = 'English'; }
+    dlg.classList.toggle('manual', manual);
+    var img = dlg.querySelector('[data-f-cover]');
+    if (book.cover_url) { img.src = book.cover_url; img.hidden = false; } else { img.hidden = true; img.removeAttribute('src'); }
+    dlg.querySelector('[data-f-title-text]').textContent = manual ? 'Add a book manually' : book.title;
+    dlg.querySelector('[data-f-meta]').textContent = manual ? 'Fill in what you know - we will look for a cover.'
+      : [book.authors, book.year, book.page_count ? book.page_count + ' pages' : ''].filter(Boolean).join(' · ');
+    dlg.showModal();
+    (manual ? field('title') : dlg.querySelector('select[name=status]')).focus();
   }
-
-  document.getElementById('manual-entry').addEventListener('click', function (e) {
-    e.preventDefault();
-    set('f-title', lookup.value.trim());
-    showDetails(null);
-    metaDetails.open = true;
-    document.getElementById('f-title').focus();
+  document.querySelectorAll('[data-add]').forEach(function (btn) {
+    btn.addEventListener('click', function () { openAdd(JSON.parse(btn.dataset.add)); });
   });
-  document.getElementById('search-again').addEventListener('click', function () {
-    stepDetails.hidden = true; stepSearch.hidden = false; lookup.focus();
+  document.querySelectorAll('[data-add-manual]').forEach(function (btn) {
+    btn.addEventListener('click', function () { openAdd(null); });
   });
-
-  lookup.addEventListener('input', function () {
-    clearTimeout(timer);
-    var q = lookup.value.trim();
-    if (q.length < 3) { box.innerHTML = ''; status.textContent = ''; return; }
-    timer = setTimeout(function () {
-      status.textContent = 'Searching Open Library / Google Books…';
-      fetch('/api/metadata/search?q=' + encodeURIComponent(q), { headers: { 'Accept': 'application/json' } })
-        .then(function (r) { return r.json().then(function (d) { return { ok: r.ok, data: d }; }); })
-        .then(function (res) {
-          if (lookup.value.trim() !== q) return;                 // a newer search is on its way
-          if (!res.ok) { status.textContent = res.data.error || 'Lookup failed. You can enter the details yourself.'; box.innerHTML = ''; return; }
-          var items = res.data.results || [];
-          status.textContent = items.length ? 'Pick your book:' : 'No results - try fewer words, or enter the details yourself.';
-          box.innerHTML = items.map(function (m, i) {
-            return '<div class="book-card" data-i="' + i + '" tabindex="0" role="button">' +
-              '<div class="cover"><div class="fallback" style="background:linear-gradient(160deg,#1f5f5b,#0f2e2c)"><b>' + esc(m.title) + '</b><span>' + esc((m.authors || []).join(', ')) + '</span></div>' +
-              (m.cover_url ? '<img src="' + esc(m.cover_url) + '" alt="" loading="lazy" onerror="this.remove()">' : '') + '</div>' +
-              '<div class="book-meta"><div class="book-title">' + esc(m.title) + '</div>' +
-              '<div class="book-author">' + esc((m.authors || []).join(', ') || 'Unknown') + (m.year ? ' · ' + m.year : '') + '</div>' +
-              '<div class="book-foot">' + (m.owned ? '<span class="pill finished">In your library</span>' : '<span class="small muted">' + ({ openlibrary: 'Open Library', googlebooks: 'Google Books', tiki: 'Tiki' }[m.source] || m.source) + '</span>') + '</div></div></div>';
-          }).join('');
-          box.querySelectorAll('.book-card').forEach(function (el) {
-            function pick() {
-              var m = items[+el.dataset.i];
-              set('f-title', m.title); set('f-authors', (m.authors || []).join(', ')); set('f-year', m.year);
-              set('f-pages', m.page_count); set('f-isbn', m.isbn); set('f-publisher', m.publisher);
-              set('f-cover', m.cover_url); set('f-desc', m.description);
-              set('f-language', m.language || 'English');
-              set('f-category', (m.categories && m.categories.length) ? m.categories[0].slice(0, 60) : 'General');
-              showDetails(m);
-            }
-            el.addEventListener('click', pick);
-            el.addEventListener('keydown', function (e) { if (e.key === 'Enter') pick(); });
-          });
-        })
-        .catch(function () { status.textContent = 'Network error - you can enter the details yourself.'; });
-    }, 450);
-  });
+  dlg.querySelectorAll('[data-close]').forEach(function (btn) { btn.addEventListener('click', function () { dlg.close(); }); });
+  dlg.addEventListener('click', function (e) { if (e.target === dlg) dlg.close(); });   // click on the backdrop
 })();

@@ -33,7 +33,7 @@ HEADER_ALIASES = {
 }
 POSITIONAL = ["category", "subcategory", "title", "authors", "year", "language", "keywords",
               "borrower_name", "borrow_date", "borrower_email", "search_hint"]
-LANG_MAP = {"tieng viet": "Tiếng Việt", "vietnamese": "Tiếng Việt", "english": "English", "tieng anh": "English", "ti ng vi t": "Tiếng Việt"}
+LANG_MAP = {"tieng viet": "Vietnamese", "vietnamese": "Vietnamese", "english": "English", "tieng anh": "English", "ti ng vi t": "Vietnamese"}
 
 
 class CsvImportResult:

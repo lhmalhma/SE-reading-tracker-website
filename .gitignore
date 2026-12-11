@@ -8,3 +8,5 @@ instance/*.db
 .vscode/
 app/static/covers/*
 !app/static/covers/.gitkeep
+app/static/img/cats/
+app/static/img/santa-hat.png

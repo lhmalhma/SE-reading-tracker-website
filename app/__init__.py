@@ -68,9 +68,20 @@ def create_app(config_class=Config):
     # ---------- template helpers ----------
     from app.domain.reading_status import ReadingStatus
 
+    # A Christmas cat sticker next to each page heading (every page except sign-in)
+    PAGE_CATS = {"main.dashboard": "tree", "books.library": "giftbox", "discover.discover": "elf",
+                 "main.stats": "scarf", "main.lending": "bow", "main.settings": "antlers",
+                 "books.detail": "reindeer", "books.edit": "grinch", "books.import_csv": "santa",
+                 "auth.register": "elf", "auth.forgot_password": "santa", "auth.reset_password": "bow"}
+
+    def page_cat():
+        if request.endpoint == "auth.login":
+            return None
+        return "/static/img/cats/%s.png" % PAGE_CATS.get(request.endpoint, "xmastree")
+
     @app.context_processor
     def inject():
-        return {"ReadingStatus": ReadingStatus, "current_year": date.today().year,
+        return {"ReadingStatus": ReadingStatus, "current_year": date.today().year, "page_cat": page_cat,
                 "contact": {"email": app.config.get("CONTACT_EMAIL", ""), "phone": app.config.get("CONTACT_PHONE", ""),
                             "address": app.config.get("CONTACT_ADDRESS", "")}}
 
@@ -105,4 +116,8 @@ def create_app(config_class=Config):
 
     with app.app_context():
         db.create_all()
+        # one-off data fix: languages are stored in English ("Vietnamese", not "Tiếng Việt")
+        from app.models import Book
+        if Book.query.filter_by(language="Tiếng Việt").update({"language": "Vietnamese"}):
+            db.session.commit()
     return app

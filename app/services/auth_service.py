@@ -19,6 +19,40 @@ class AuthService:
             digits = "0" + digits[2:]
         return digits or None
 
+    @staticmethod
+    def validate_phone(phone):
+        """Phone numbers are required: exactly 10 digits, nothing else (no letters, spaces or symbols)."""
+        phone = (phone or "").strip()
+        if not phone:
+            raise ValidationError("Please enter your phone number.")
+        if not re.fullmatch(r"\d{10}", phone):
+            raise ValidationError("Phone number must be exactly 10 digits (numbers only), e.g. 0901234567.")
+        return phone
+
+    @staticmethod
+    def validate_email(email):
+        email = (email or "").strip().lower()
+        if not EMAIL_RE.match(email):
+            raise ValidationError("Please enter a valid email address.")
+        return email
+
+    @staticmethod
+    def ensure_unique(email, phone, exclude_user_id=None):
+        """One email and one phone number belong to exactly one account."""
+        q = User.query.filter(User.id != exclude_user_id) if exclude_user_id else User.query
+        if q.filter_by(email=email).first():
+            raise ValidationError("An account with this email already exists.")
+        if phone and q.filter_by(phone=phone).first():
+            raise ValidationError("An account with this phone number already exists.")
+
+    @classmethod
+    def update_contact(cls, user, email, phone):
+        email, phone = cls.validate_email(email), cls.validate_phone(phone)
+        cls.ensure_unique(email, phone, exclude_user_id=user.id)
+        user.email, user.phone = email, phone
+        db.session.commit()
+        return user
+
     @classmethod
     def validate_password(cls, password):
         if len(password or "") < 8:
@@ -29,19 +63,12 @@ class AuthService:
     @classmethod
     def register(cls, full_name, email, password, phone=None):
         full_name = " ".join((full_name or "").split())
-        email = (email or "").strip().lower()
-        phone = cls.normalize_phone(phone)
         if not full_name:
             raise ValidationError("Please enter your name.")
-        if not EMAIL_RE.match(email):
-            raise ValidationError("Please enter a valid email address.")
-        if phone and not re.fullmatch(r"0\d{9,10}", phone):
-            raise ValidationError("Phone number must have 10-11 digits (e.g. 0901234567).")
+        email = cls.validate_email(email)
+        phone = cls.validate_phone(phone)
         cls.validate_password(password)
-        if User.query.filter_by(email=email).first():
-            raise ValidationError("An account with this email already exists.")
-        if phone and User.query.filter_by(phone=phone).first():
-            raise ValidationError("An account with this phone number already exists.")
+        cls.ensure_unique(email, phone)
         user = User(full_name=full_name, email=email, phone=phone)
         user.set_password(password)
         db.session.add(user)
@@ -66,14 +93,16 @@ class AuthService:
 
     @classmethod
     def create_reset_token(cls, identifier, max_age=3600):
+        """Returns (user, token) - the link always goes to the account's email,
+        whether the user typed their email or their phone number."""
         user = cls.find_by_identifier(identifier)
         if not user:
-            return None
+            return None, None
         token = secrets.token_urlsafe(32)
         db.session.add(PasswordResetToken(user_id=user.id, token=token,
                                           expires_at=utcnow() + timedelta(seconds=max_age)))
         db.session.commit()
-        return token
+        return user, token
 
     @classmethod
     def reset_password(cls, token, new_password):

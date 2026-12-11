@@ -46,7 +46,7 @@ class TikiProvider(MetadataProvider):
                 title=self.clean_name(name),
                 authors=[item["author_name"]] if item.get("author_name") else [],
                 cover_url=self.big_image(item.get("thumbnail_url")),
-                language="Tiếng Việt",
+                language="Vietnamese",
                 source=self.name,
                 external_id=str(item.get("id") or ""),
                 link=f"https://tiki.vn/{item['url_path']}" if item.get("url_path") else None,

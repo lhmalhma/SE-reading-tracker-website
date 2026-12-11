@@ -10,7 +10,7 @@
     <span class="auth-logo">{{ icon('logo') }}</span>
     <span class="auth-name">Garden of Words</span>
   </a>
-  <div class="auth-card">{% block form %}{% endblock %}</div>
+  {% set cat = page_cat() %}<div class="auth-card{{ ' has-cat' if cat }}"{% if cat %} style="--cat:url('{{ cat }}')"{% endif %}>{% block form %}{% endblock %}</div>
 </main>
 {% set footer_class = "on-art" %}{% include "_footer.html" %}
 {% include "_flashes.html" %}

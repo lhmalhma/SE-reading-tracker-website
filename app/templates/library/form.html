@@ -1,38 +1,22 @@
 {% extends "base.html" %}{% from "_macros.html" import csrf %}
 {% set editing = book is not none %}
-{% set prefilled = not editing and form.get('title') %}
 {% macro val(name, default='') -%}{{ form.get(name) if form.get(name) is not none else (book[name] if editing and book[name] is not none else default) }}{%- endmacro %}
 {% block title %}{{ 'Edit book' if editing else 'Add a book' }}{% endblock %}
 {% block content %}
-<div class="section-head"><h1>{{ 'Edit “' ~ book.title ~ '”' if editing else 'Add a book' }}</h1>
+<div class="section-head"><h1>Edit “{{ book.title }}”</h1>
   <a class="btn ghost" href="{{ url_for('books.detail', book_id=book.id) if editing else url_for('books.library') }}">Cancel</a></div>
 
-{% if not editing %}
-<!-- Step 1: search Open Library / Google Books -->
-<div class="card" id="step-search" style="max-width:960px" {{ 'hidden' if prefilled }}>
-  <label for="lookup">Quick fill from Open Library / Google Books</label>
-  <div class="add-search"><input id="lookup" placeholder="Search by title, author or ISBN…" autocomplete="off" autofocus></div>
-  <div id="lookup-status" class="small muted" style="margin-top:8px"></div>
-  <div id="lookup-results" class="pick-grid"></div>
-  <p class="small muted" style="margin:16px 0 0">Can't find it? <a href="#" id="manual-entry" class="link-y">Enter the details yourself</a></p>
-</div>
-{% endif %}
 
 <!-- Step 2: what goes into your library -->
-<div class="card" id="step-details" style="max-width:960px" {{ 'hidden' if not editing and not prefilled }}>
-{% if not editing %}
-  <div class="picked">
-    <div class="cover"><img id="p-cover" src="{{ val('cover_url') }}" alt="" {{ 'hidden' if not val('cover_url') }} onerror="this.hidden=true"></div>
-    <div class="grow">
-      <h2 id="p-title">{{ val('title') }}</h2>
-      <div class="muted" id="p-meta">{{ val('authors') }}{% if val('year') %} · {{ val('year') }}{% endif %}{% if val('page_count') %} · {{ val('page_count') }} pages{% endif %}</div>
+<div class="card" style="max-width:960px">
+% if val('page_count') %} · {{ val('page_count') }} pages{% endif %}</div>
       <button type="button" class="btn sm ghost" id="search-again" style="margin-top:12px">← Search again</button>
     </div>
   </div>
 {% endif %}
 <form method="post" novalidate>{{ csrf() }}
-  <details class="more" id="meta-details" {{ 'open' if editing }}>
-    <summary>Book details{{ ' (auto-filled)' if not editing }}</summary>
+  <details class="more" open>
+    <summary>Book details</summary>
     <div class="form-grid">
       <div class="field full"><label>Title *</label><input name="title" id="f-title" value="{{ val('title') }}" required maxlength="300"></div>
       <div class="field"><label>Author(s)</label><input name="authors" id="f-authors" value="{{ val('authors') }}" placeholder="Separate several authors with commas"></div>
@@ -40,7 +24,7 @@
       <datalist id="cats">{% for c in ['Psychology','Economics','History','Philosophy','Literature','Finance','Ecology','Spiritualism','Sociology','Political Science','Legal Studies','Art','General'] %}<option>{{ c }}</option>{% endfor %}</datalist>
       <div class="field"><label>Second subject</label><input name="subcategory" value="{{ val('subcategory') }}"></div>
       <div class="field"><label>Language</label><input name="language" id="f-language" value="{{ val('language','English') }}" list="langs"></div>
-      <datalist id="langs"><option>English</option><option>Tiếng Việt</option></datalist>
+      <datalist id="langs"><option>English</option><option>Vietnamese</option></datalist>
       <div class="field"><label>Year published</label><input name="year" id="f-year" type="number" value="{{ val('year') }}"></div>
       <div class="field"><label>Pages</label><input name="page_count" id="f-pages" type="number" min="1" value="{{ val('page_count') }}"></div>
       <div class="field"><label>ISBN</label><input name="isbn" id="f-isbn" value="{{ val('isbn') }}"></div>

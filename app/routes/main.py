@@ -64,14 +64,18 @@ def settings():
     if request.method == "POST":
         try:
             action = request.form.get("action")
-            if action == "profile":
+            if action == "account":
                 name = " ".join(request.form.get("full_name", "").split())
                 if not name:
                     raise ValidationError("Name cannot be empty.")
+                AuthService.update_contact(current_user, request.form.get("email"), request.form.get("phone"))
+                current_user.full_name = name
+                db.session.commit()
+                flash("Account details saved.", "success")
+            elif action == "profile":
                 goal = int(request.form.get("yearly_goal") or 0)
                 if not 1 <= goal <= 500:
                     raise ValidationError("Yearly goal must be between 1 and 500 books.")
-                current_user.full_name = name
                 current_user.yearly_goal = goal
                 current_user.favourite_quote = request.form.get("favourite_quote", "").strip()[:255]
                 db.session.commit()
@@ -88,6 +92,7 @@ def settings():
         except ValueError:
             flash("Yearly goal must be a number.", "error")
         except AppError as err:
+            db.session.rollback()
             flash(err.message, "error")
         return redirect(url_for("main.settings"))
     return render_template("settings.html")

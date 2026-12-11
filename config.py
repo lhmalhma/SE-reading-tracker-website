@@ -25,6 +25,14 @@ class Config:
     CONTACT_PHONE = os.environ.get("CONTACT_PHONE", "0941 234 567")
     CONTACT_ADDRESS = os.environ.get("CONTACT_ADDRESS", "Linh Xuan Ward, Ho Chi Minh City, Vietnam")
 
+    # Outgoing e-mail (password reset links). Leave MAIL_SERVER empty for prototype mode.
+    MAIL_SERVER = os.environ.get("MAIL_SERVER", "")
+    MAIL_PORT = int(os.environ.get("MAIL_PORT", "587"))
+    MAIL_USE_TLS = os.environ.get("MAIL_USE_TLS", "1") == "1"
+    MAIL_USERNAME = os.environ.get("MAIL_USERNAME", "")
+    MAIL_PASSWORD = os.environ.get("MAIL_PASSWORD", "")
+    MAIL_SENDER = os.environ.get("MAIL_SENDER", "")
+
     # Business rules
     LENDING_OVERDUE_DAYS = 30
     DEFAULT_YEARLY_GOAL = 24
@@ -38,3 +46,4 @@ class TestConfig(Config):
     DOWNLOAD_COVERS = False
     WTF_CSRF_ENABLED = False
     SECRET_KEY = "test"
+    MAIL_SERVER = ""

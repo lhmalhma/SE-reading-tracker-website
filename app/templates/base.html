@@ -12,7 +12,7 @@
 <div class="shell">
   <nav class="sidebar">
     <a class="logo" href="{{ url_for('main.dashboard') }}" title="Garden of Words">{{ icon('logo') }}</a>
-    {% for ep_name, ic, tip in [('main.dashboard','home','Home'),('books.library','library','My library'),('discover.discover','discover','Discover'),('main.stats','stats','Reading stats'),('main.lending','lend','Lending'),('books.new_book','add','Add a book'),('main.settings','settings','Settings')] %}
+    {% for ep_name, ic, tip in [('main.dashboard','home','Home'),('books.library','library','My library'),('discover.discover','discover','Discover & add'),('main.stats','stats','Reading stats'),('main.lending','lend','Lending'),('main.settings','settings','Settings')] %}
       <a class="side-link {{ 'active' if ep == ep_name }}" href="{{ url_for(ep_name) }}">{{ icon(ic) }}<span class="tip">{{ tip }}</span></a>
     {% endfor %}
     <div class="spacer"></div>
@@ -27,9 +27,9 @@
         <a href="{{ url_for('main.stats') }}" class="{{ 'active' if ep=='main.stats' }}">Insights</a>
       </div>
       <form class="search" action="{{ url_for('discover.discover') }}" role="search">{{ icon('search') }}<input name="q" placeholder="Search here" aria-label="Search books" value="{{ request.args.get('q','') if ep=='discover.discover' else '' }}"></form>
-      <a class="user-chip" href="{{ url_for('main.settings') }}"><span>{{ current_user.full_name }}</span><span class="avatar">{{ current_user.initials }}</span></a>
+      <a class="user-chip" href="{{ url_for('main.settings') }}"><span>{{ current_user.full_name }}</span><span class="avatar santa">{{ current_user.initials }}</span></a>
     </header>
-    <div class="page">{% block content %}{% endblock %}</div>
+    {% set cat = page_cat() %}<div class="page{{ ' has-cat' if cat }}"{% if cat %} style="--cat:url('{{ cat }}')"{% endif %}>{% block content %}{% endblock %}</div>
     {% include "_footer.html" %}
   </main>
 </div>

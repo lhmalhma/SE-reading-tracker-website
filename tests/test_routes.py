@@ -14,8 +14,9 @@ def test_login_with_phone_and_wrong_password(app, user):
 
 
 def test_pages_render(client):
-    for url in ["/home", "/library", "/stats", "/lending", "/settings", "/books/new", "/import"]:
+    for url in ["/home", "/library", "/stats", "/lending", "/settings", "/discover", "/import"]:
         assert client.get(url).status_code == 200, url
+    assert "/discover" in client.get("/books/new").headers["Location"]     # adding lives on Discover now
 
 
 def test_rest_crud(client):
@@ -58,3 +59,10 @@ def test_export_csv(client):
     client.post("/api/books", json={"title": "Sapiens", "authors": "Harari"})
     r = client.get("/export")
     assert r.mimetype == "text/csv" and "Sapiens" in r.get_data(as_text=True)
+
+
+def test_add_from_discover_returns_to_search(client):
+    r = client.post("/books/new", data={"title": "Dune", "authors": "Frank Herbert", "status": "reading",
+                                        "current_page": "10", "next": "/discover?q=dune"})
+    assert r.headers["Location"].endswith("/discover?q=dune")
+    assert "Dune" in client.get("/library").get_data(as_text=True)

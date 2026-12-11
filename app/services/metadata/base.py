@@ -42,7 +42,7 @@ class BookMetadata:
 class Normalizer:
     """Static helpers shared by all providers."""
 
-    LANG = {"en": "English", "eng": "English", "vi": "Tiếng Việt", "vie": "Tiếng Việt",
+    LANG = {"en": "English", "eng": "English", "vi": "Vietnamese", "vie": "Vietnamese",
             "fr": "French", "fre": "French", "de": "German", "ger": "German", "ja": "Japanese", "jpn": "Japanese"}
 
     @staticmethod

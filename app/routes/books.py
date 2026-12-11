@@ -46,21 +46,24 @@ def library():
 @bp.route("/books/new", methods=["GET", "POST"])
 @login_required
 def new_book():
-    if request.method == "POST":
-        lib = LibraryService(current_user)
-        try:
-            book = lib.add(_form_data())
-            # enrich missing fields (cover, pages...) from the external API - never fails the request
-            if current_app.config["ENABLE_EXTERNAL_API"]:
-                current_app.metadata_service().enrich(book)
-                db.session.commit()
-            flash(f"Added '{book.title}' to your library.", "success")
-            return redirect(url_for("books.detail", book_id=book.id))
-        except AppError as err:
-            flash(err.message, "error")
-        return render_template("library/form.html", book=None, form=request.form)
-    # prefill from Discover page (query string)
-    return render_template("library/form.html", book=None, form=request.args)
+    """Adding happens from the Discover page (search result -> "+ Add" dialog -> POST here)."""
+    if request.method == "GET":
+        return redirect(url_for("discover.discover", q=request.args.get("title", "")) if request.args.get("title")
+                        else url_for("discover.discover"))
+    nxt = request.form.get("next") or ""
+    back = nxt if nxt.startswith("/") and not nxt.startswith("//") else None
+    try:
+        book = LibraryService(current_user).add(_form_data())
+        # enrich missing fields (cover, pages...) from the external API - never fails the request
+        if current_app.config["ENABLE_EXTERNAL_API"]:
+            current_app.metadata_service().enrich(book)
+            db.session.commit()
+        flash(f"Added '{book.title}' to your library.", "success")
+        return redirect(back or url_for("books.detail", book_id=book.id))
+    except AppError as err:
+        db.session.rollback()
+        flash(err.message, "error")
+        return redirect(back or url_for("discover.discover"))
 
 
 @bp.route("/books/<int:book_id>")

@@ -1,4 +1,4 @@
-{% extends "base.html" %}{% from "_macros.html" import meta_cover, book_card %}
+{% extends "base.html" %}{% from "_macros.html" import meta_cover, book_card, csrf %}
 {% set SOURCES = {"openlibrary": "Open Library", "googlebooks": "Google Books", "tiki": "Tiki"} %}
 {% block title %}Discover{% endblock %}
 {% macro result_card(m, owned) -%}
@@ -9,15 +9,16 @@
     <div class="book-author">{{ m.authors|join(', ') or 'Unknown' }}{% if m.year %} · {{ m.year }}{% endif %}</div>
     <div class="book-foot">
       {% if owned %}<span class="pill finished">In your library</span>
-      {% else %}<a class="btn sm primary" href="{{ url_for('books.new_book', title=m.title, authors=m.authors|join(', '), year=m.year or '', page_count=m.page_count or '', isbn=m.isbn or '', publisher=m.publisher or '', cover_url=m.cover_url or '', description=(m.description or '')[:600], category=(m.categories[0] if m.categories else 'General')[:60], language=m.language or 'English') }}">+ Add</a>{% endif %}
+      {% else %}<button type="button" class="btn sm primary" data-add='{{ {"title": m.title, "authors": m.authors|join(', '), "year": m.year or '', "page_count": m.page_count or '', "isbn": m.isbn or '', "publisher": m.publisher or '', "cover_url": m.cover_url or '', "description": (m.description or '')[:600], "category": (m.categories[0] if m.categories else 'General')[:60], "language": m.language or 'English'}|tojson }}'>+ Add</button>{% endif %}
       <span class="small muted">{{ SOURCES.get(m.source, m.source) }}</span>
     </div>
   </div>
 </div>
 {%- endmacro %}
 {% block content %}
-<div class="section-head"><div><h1>{{ 'Search' if query else 'Discover new books' }}</h1><p class="muted" style="margin:4px 0 0">One search for your shelves and millions of books on Open Library, Google Books and Tiki.</p></div></div>
-<form class="filters" method="get"><input type="text" name="q" value="{{ query }}" placeholder="Title, author, subject or ISBN…" {{ 'autofocus' if not query }}><button class="btn primary">Search</button></form>
+<div class="section-head"><div><h1>{{ 'Search' if query else 'Discover & add books' }}</h1><p class="muted" style="margin:4px 0 0">Search your shelves and millions of books on Open Library, Google Books and Tiki - press “+ Add” to put one in your library.</p></div></div>
+<form class="filters" method="get"><input type="text" name="q" value="{{ query }}" placeholder="Title, author, subject or ISBN…" {{ 'autofocus' if not query }}><button class="btn primary">Search</button>
+  <button type="button" class="btn ghost" data-add-manual title="Add a book that isn't online">+ Add manually</button></form>
 {% if error %}<div class="card flat" style="border-left:4px solid var(--red);margin-bottom:20px">{{ error }}</div>{% endif %}
 {% if query %}
   {% if in_library %}
@@ -38,4 +39,33 @@
     <div class="books-row">{% for m, owned in items %}{{ result_card(m, owned) }}{% endfor %}</div></section>
   {% else %}{% if not error %}<div class="card flat empty">Add and read a few books to get personal suggestions.</div>{% endif %}{% endfor %}
 {% endif %}
+
+<dialog id="add-dialog" class="add-dialog">
+  <form method="post" action="{{ url_for('books.new_book') }}" novalidate>{{ csrf() }}
+    <input type="hidden" name="next" value="{{ request.full_path if query else url_for('discover.discover') }}">
+    {% for f in ['year', 'isbn', 'publisher', 'cover_url', 'description', 'language'] %}<input type="hidden" name="{{ f }}" data-f="{{ f }}">{% endfor %}
+    <div class="picked">
+      <div class="cover"><img data-f-cover alt="" hidden onerror="this.hidden=true"></div>
+      <div class="grow">
+        <h2 data-f-title-text></h2>
+        <div class="muted small" data-f-meta></div>
+      </div>
+      <button type="button" class="btn sm ghost" data-close aria-label="Close">✕</button>
+    </div>
+    <div class="form-grid manual-only">
+      <div class="field full"><label>Title *</label><input name="title" data-f="title" required maxlength="300"></div>
+      <div class="field"><label>Author(s)</label><input name="authors" data-f="authors"></div>
+      <div class="field"><label>Pages</label><input name="page_count" data-f="page_count" type="number" min="1"></div>
+      <div class="field full"><label>Subject / category</label><input name="category" data-f="category" list="cats"></div>
+    </div>
+    <datalist id="cats">{% for c in ['Psychology','Economics','History','Philosophy','Literature','Finance','Ecology','Spiritualism','Sociology','Political Science','Legal Studies','Art','General'] %}<option>{{ c }}</option>{% endfor %}</datalist>
+    <div class="form-grid">
+      <div class="field"><label>Reading status</label><select name="status">{% for v,l in ReadingStatus.choices() %}<option value="{{ v }}" {{ 'selected' if v == 'want_to_read' }}>{{ l }}</option>{% endfor %}</select></div>
+      <div class="field"><label>Current page</label><input name="current_page" type="number" min="0" value="0"></div>
+      <div class="field"><label>Rating (1-5)</label><select name="rating"><option value="">Not rated</option>{% for i in range(5,0,-1) %}<option value="{{ i }}">{{ '★' * i }}</option>{% endfor %}</select></div>
+      <div class="field full"><label>My review / notes</label><textarea name="review" rows="3"></textarea></div>
+    </div>
+    <div class="row" style="justify-content:flex-end"><button type="button" class="btn ghost" data-close>Cancel</button><button class="btn primary">Add to my library</button></div>
+  </form>
+</dialog>
 {% endblock %}

@@ -97,21 +97,27 @@ def test_csv_import_cp1258_with_empty_rows_and_repair(user):
     assert res.created == 2 and res.skipped_empty == 1 and res.loans == 1
     titles = {b.title for b in user.books}
     assert "Rừng Na-uy" in titles                       # damaged text repaired
-    assert {b.language for b in user.books} == {"Tiếng Việt", "English"}
+    assert {b.language for b in user.books} == {"Vietnamese", "English"}
     loan = [b for b in user.books if b.loans][0].loans[0]
     assert loan.lent_on.month == 10 and loan.lent_on.day == 7
 
 
 def test_auth_register_login_reset(app):
-    AuthService.register("Lan", "lan@x.com", "Secret123", "+84 912 345 678")
-    assert AuthService.authenticate("0912345678", "Secret123").email == "lan@x.com"   # phone login, +84 normalised
+    AuthService.register("Lan", "lan@x.com", "Secret123", "0912345678")
+    assert AuthService.authenticate("+84 912 345 678", "Secret123").email == "lan@x.com"   # phone login, +84 normalised
+    for bad_phone in ("", "091234567", "09123456789", "09123abc78", "+84912345678", "0912 345 678"):
+        with pytest.raises(ValidationError):                                         # required, exactly 10 digits
+            AuthService.register("X", "x@x.com", "Secret123", bad_phone)
+    with pytest.raises(ValidationError):
+        AuthService.register("Dup", "dup@x.com", "Secret123", "0912345678")          # one phone = one account
     with pytest.raises(AuthError):
         AuthService.authenticate("lan@x.com", "wrong")
     with pytest.raises(ValidationError):
-        AuthService.register("Lan", "lan@x.com", "Secret123")                       # duplicate email
+        AuthService.register("Lan", "lan@x.com", "Secret123", "0999999999")         # duplicate email
     with pytest.raises(ValidationError):
-        AuthService.register("Bad", "bad@x.com", "short")                           # weak password
-    token = AuthService.create_reset_token("lan@x.com")
+        AuthService.register("Bad", "bad@x.com", "short", "0999999998")             # weak password
+    user, token = AuthService.create_reset_token("0912345678")                       # phone -> account email
+    assert user.email == "lan@x.com"
     AuthService.reset_password(token, "NewPass456")
     assert AuthService.authenticate("lan@x.com", "NewPass456")
     with pytest.raises(AuthError):
@@ -132,3 +138,14 @@ def test_statistics(user):
     assert s.streaks()["current"] == 2
     assert s.average_rating() == 5
     assert s.reader_profile()["top_category"] == "Psychology"
+
+
+def test_update_contact_keeps_email_and_phone_unique(app):
+    a = AuthService.register("A", "a@x.com", "Secret123", "0911111111")
+    AuthService.register("B", "b@x.com", "Secret123", "0922222222")
+    with pytest.raises(ValidationError):
+        AuthService.update_contact(a, "b@x.com", "0911111111")
+    with pytest.raises(ValidationError):
+        AuthService.update_contact(a, "a@x.com", "0922222222")
+    AuthService.update_contact(a, "New@X.com", "0933333333")
+    assert (a.email, a.phone) == ("new@x.com", "0933333333")

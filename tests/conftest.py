@@ -27,7 +27,7 @@ def user(app):
 
 @pytest.fixture
 def other_user(app):
-    return AuthService.register("Other", "other@test.com", "Password1")
+    return AuthService.register("Other", "other@test.com", "Password1", "0907654321")
 
 
 @pytest.fixture

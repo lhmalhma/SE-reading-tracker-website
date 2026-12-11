@@ -74,19 +74,17 @@ h1{font-size:26px} h2{font-size:19px} h3{font-size:15px}
 .pill.want_to_read{background:rgba(108,196,255,.13);color:var(--blue)}
 .pill.abandoned{background:rgba(255,123,114,.13);color:var(--red)}
 
-/* Continue reading - compact horizontal cards */
-.reading-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:12px}
-.reading-item{display:flex;gap:12px;align-items:center;background:var(--card);border-radius:12px;padding:10px}
-.reading-item .ri-cover{flex:none}
-.reading-item .cover{width:50px}
-.reading-item .cover .fallback b,.reading-item .cover .fallback span{display:none}
-.reading-item .info{flex:1;display:flex;flex-direction:column;gap:7px;min-width:0}
-.ri-title{font-size:13.5px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+/* Continue reading - tall cover cards (like a "previous reading" shelf) */
+.reading-list{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:16px}
+.reading-card{background:var(--card);border-radius:12px;padding:10px 10px 12px;display:flex;flex-direction:column;gap:6px;transition:.15s}
+.reading-card:hover{transform:translateY(-3px);box-shadow:0 10px 24px rgba(0,0,0,.25)}
+.reading-card .cover{box-shadow:0 6px 16px rgba(0,0,0,.3)}
+.ri-title{font-size:13px;font-weight:600;line-height:1.3;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;margin-top:4px}
 .ri-edit summary{list-style:none;cursor:pointer;font-size:11.5px;color:var(--muted);display:inline-flex;gap:6px;align-items:center}
 .ri-edit summary::-webkit-details-marker{display:none}
 .ri-edit summary:hover{color:var(--yellow)}
 .ri-edit form{display:flex;gap:6px;margin-top:7px}
-.ri-edit input{width:84px;padding:6px 9px}
+.ri-edit input{width:100%;min-width:0;padding:6px 8px}
 
 /* Shelf tiles (like "Subjects section") */
 .tiles{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
@@ -220,7 +218,8 @@ table.tbl{width:100%;border-collapse:collapse;font-size:13px}
 
 @media (max-width:1100px){.grid-home{grid-template-columns:1fr}.kpis{grid-template-columns:repeat(2,1fr)}
   .stats-grid>*{grid-column:span 12!important}.detail{grid-template-columns:1fr}}
-@media (max-width:700px){.sidebar{display:none}.main{padding:16px}.tabs{display:none}.tiles{grid-template-columns:repeat(2,1fr)}}
+@media (max-width:1300px){.reading-list{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media (max-width:700px){.reading-list{grid-template-columns:repeat(2,minmax(0,1fr))}.sidebar{display:none}.main{padding:16px}.tabs{display:none}.tiles{grid-template-columns:repeat(2,1fr)}}
 .week .d.fut{opacity:.35}
 .shell{background:linear-gradient(90deg,var(--side) 84px,var(--app) 84px)}
 .mini .cover .fallback b,.mini .cover .fallback span{display:none}
@@ -246,3 +245,23 @@ table.tbl{width:100%;border-collapse:collapse;font-size:13px}
 .picked .cover{width:96px;flex:none}
 .picked h2{margin:0 0 4px}
 details.more summary{cursor:pointer;color:var(--yellow);font-size:13px;margin:6px 0 14px}
+
+/* Christmas cat sticker beside each page heading (not on sign-in) */
+.has-cat h1::after{content:"";display:inline-block;width:64px;height:56px;margin-left:12px;vertical-align:middle;
+  background:var(--cat) center/contain no-repeat;filter:drop-shadow(0 3px 6px rgba(0,0,0,.35))}
+.auth-card.has-cat h1::after{width:46px;height:40px;margin-left:8px}
+
+/* Santa hat on the user avatar */
+.avatar.santa{position:relative;overflow:visible}
+.avatar.santa::before{content:"";position:absolute;width:44px;height:30px;top:-19px;left:-4px;transform:rotate(-14deg);
+  background:url(../img/santa-hat.png) center/contain no-repeat;pointer-events:none;filter:drop-shadow(0 2px 3px rgba(0,0,0,.35))}
+.topbar{padding-top:8px}
+
+/* Discover: "+ Add" dialog */
+.add-dialog{width:min(560px,94vw);border:1px solid var(--line);border-radius:16px;background:var(--panel);color:var(--text);padding:22px;box-shadow:var(--shadow)}
+.add-dialog::backdrop{background:rgba(8,20,21,.65);backdrop-filter:blur(2px)}
+.add-dialog .picked{margin-bottom:16px}
+.add-dialog .picked .cover{width:78px}
+.add-dialog .picked h2{font-size:17px;line-height:1.3}
+.add-dialog:not(.manual) .manual-only{display:none}
+.add-dialog .row .btn{margin-left:8px}

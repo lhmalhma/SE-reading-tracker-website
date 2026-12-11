@@ -126,3 +126,25 @@ Write requests need the `X-CSRF-Token` header (value in the page's `<meta name="
 * Book list and lending records are real (from the CSV). Minh Anh's reading history (status, page progress,
   dates, ratings) is **generated demo data** (fixed random seed) so the statistics pages have something to show.
 * "Forgot password" has no mail server in this prototype: the reset link is shown on screen and printed in the console.
+
+## Password reset e-mails
+
+Reset links are e-mailed through any SMTP server. Set these environment variables before `python run.py`
+(example for Gmail - use an App Password, not your normal password):
+
+```
+MAIL_SERVER=smtp.gmail.com
+MAIL_PORT=587
+MAIL_USERNAME=you@gmail.com
+MAIL_PASSWORD=<16-character app password>
+MAIL_SENDER="Garden of Words <you@gmail.com>"
+```
+
+Without `MAIL_SERVER` the app runs in prototype mode: the link is shown on the page and printed in the console.
+Typing a phone number on the "Reset password" page sends the link to that account's e-mail.
+
+## Book covers
+
+`python fetch_covers.py` looks for a cover for every book that has none (Open Library, Google Books, Tiki,
+Goodreads, ISBN look-ups) and writes `data/covers.csv`. Paste an image URL into the `cover_url` column of any
+row marked `missing` and run the script again to use it.
