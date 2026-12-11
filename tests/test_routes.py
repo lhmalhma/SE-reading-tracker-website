@@ -45,3 +45,16 @@ def test_web_crud_flow(client):
     assert b"A Brief History" in client.get("/library?q=brief").data
     client.post(f"/books/{book_id}/delete")
     assert client.get(f"/books/{book_id}").status_code == 302  # NotFound -> flash + redirect
+
+
+def test_one_search_box_shows_library_matches_and_footer(client):
+    client.post("/api/books", json={"title": "Atomic Habits", "authors": "James Clear"})
+    html = client.get("/discover?q=atomic").get_data(as_text=True)
+    assert "In your library" in html and "Atomic Habits" in html
+    assert "Contact us" in html and "hello@gardenofwords.com" in html
+
+
+def test_export_csv(client):
+    client.post("/api/books", json={"title": "Sapiens", "authors": "Harari"})
+    r = client.get("/export")
+    assert r.mimetype == "text/csv" and "Sapiens" in r.get_data(as_text=True)

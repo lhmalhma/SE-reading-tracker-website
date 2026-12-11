@@ -24,10 +24,13 @@ def discover():
     lib = LibraryService(current_user)
     owned = {normalize_for_search(b.title) for b in lib.all()}
     query = request.args.get("q", "").strip()
-    results, error, sections = [], None, []
+    results, error, sections, in_library = [], None, [], []
     try:
         if query:
-            results = svc.discover(query, limit=18)
+            # one search box for everything: your own shelves first, then new books from the APIs
+            in_library = lib.search(query, sort="title")
+            results = [m for m in svc.discover(query, limit=24) if normalize_for_search(m.title) not in owned]
+            results = sorted(results, key=lambda m: not m.cover_url)[:18]     # books with a cover first
         else:
             stats = ReadingStatistics(current_user)
             for cat, _ in stats.category_breakdown(only_read=True)[:2] or stats.category_breakdown()[:2]:
@@ -38,8 +41,8 @@ def discover():
             if authors:
                 sections.append((f"More from {authors[0][0]}", svc.discover(authors[0][0], limit=8)))
     except MetadataProviderError as err:
-        error = ("We couldn't reach the book APIs (Open Library / Google Books). "
+        error = ("We couldn't reach the book APIs (Open Library / Google Books / Tiki). "
                  "Check your internet connection and try again. Details: " + err.message)
     mark = lambda items: [(m, normalize_for_search(m.title) in owned) for m in items]
-    return render_template("discover.html", query=query, results=mark(results),
+    return render_template("discover.html", query=query, results=mark(results), in_library=in_library,
                            sections=[(t, mark(items)) for t, items in sections if items], error=error)

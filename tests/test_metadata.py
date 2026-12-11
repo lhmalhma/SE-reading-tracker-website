@@ -107,3 +107,22 @@ def test_circuit_breaker_skips_failed_provider(app):
 def test_candidate_queries_extract_english_title():
     qs = MetadataService.candidate_queries("Tư duy nhanh và chậm (Thinking Fast and Slow)", "Daniel Kahneman")
     assert ("Thinking Fast and Slow", "Kahneman") in qs
+
+
+def test_tiki_cleans_store_names_and_upsizes_images():
+    from app.services.metadata.tiki import TikiProvider
+    assert TikiProvider.clean_name("Sách - Số Đỏ - Vũ Trọng Phụng (Tái bản)") == "Số Đỏ"
+    assert TikiProvider.clean_name("Hai Mặt Của Gia Đình") == "Hai Mặt Của Gia Đình"
+    assert "/cache/750x750/" in TikiProvider.big_image("https://salt.tikicdn.com/cache/280x280/ts/product/a.jpg")
+    parsed = TikiProvider(None)._parse({"data": [
+        {"name": "Combo 3 cuốn sách", "thumbnail_url": "x", "primary_category_path": "1/2/8322/1"},
+        {"name": "Sách Tôi Tự Học", "thumbnail_url": "https://salt.tikicdn.com/cache/280x280/a.jpg",
+         "primary_category_path": "1/2/8322/316", "url_path": "toi-tu-hoc.html", "id": 7}]})
+    assert [m.title for m in parsed] == ["Tôi Tự Học"] and parsed[0].link == "https://tiki.vn/toi-tu-hoc.html"
+
+
+def test_isbn13_to_isbn10_for_amazon_covers():
+    from app.services.metadata.service import MetadataService
+    assert MetadataService.isbn10("978-0-06-231609-7") == "0062316095"
+    assert MetadataService.isbn10("9791234567896") is None          # 979 prefix has no ISBN-10
+    assert len(MetadataService.isbn_cover_urls("9780062316097")) == 2

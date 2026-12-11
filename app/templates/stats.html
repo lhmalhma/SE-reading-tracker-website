@@ -1,4 +1,4 @@
-{% extends "base.html" %}{% from "_macros.html" import cover, stars %}
+{% extends "base.html" %}{% from "_macros.html" import cover, stars %}{% from "_icons.html" import shelf_icon %}
 {% block title %}Insights{% endblock %}
 {% set palette = ['#fbd25e','#5fd3a0','#6cc4ff','#ff9f6b','#c79bff','#ff7b9c','#9fd3c7','#e0e36a','#8eaaa8','#5a8f8c'] %}
 {% block content %}
@@ -27,7 +27,7 @@
   <div class="card span-6">
     <h3 style="margin-bottom:14px">Library by subject</h3>
     {% set items = categories[:6] %}
-    {% for name, n in items %}<div class="hbar" style="grid-template-columns:150px 1fr 30px"><span>{{ name|category_icon }} {{ name }}</span><div class="track"><i style="width:{{ 100*n/(items[0][1] or 1) }}%;background:{{ palette[loop.index0 % 10] }}"></i></div><span class="muted">{{ n }}</span></div>{% endfor %}
+    {% for name, n in items %}<div class="hbar" style="grid-template-columns:150px 1fr 30px"><span class="row" style="gap:8px">{{ shelf_icon(name, 'shelf-ic sm') }}{{ name }}</span><div class="track"><i style="width:{{ 100*n/(items[0][1] or 1) }}%;background:{{ palette[loop.index0 % 10] }}"></i></div><span class="muted">{{ n }}</span></div>{% endfor %}
   </div>
   <div class="card span-6">
     <h3 style="margin-bottom:12px">Your top-rated books</h3>

@@ -1,10 +1,10 @@
-{% extends "base.html" %}{% from "_macros.html" import cover, book_card, stars, csrf %}
+{% extends "base.html" %}{% from "_macros.html" import cover, book_card, stars, csrf %}{% from "_icons.html" import shelf_icon %}
 {% block title %}Home{% endblock %}
 {% block content %}
 <div class="grid-home">
 <div>
   <div class="section">
-    <h1>Hello, {{ current_user.full_name }} 👋</h1>
+    <h1>Hello, {{ current_user.full_name }}</h1>
     <p class="muted" style="margin:6px 0 0">{{ total }} books in your library · {{ counts.reading }} in progress · {{ counts.finished }} finished</p>
   </div>
 
@@ -37,8 +37,8 @@
     <div class="tiles">
       {% for cat, n in shelves %}
       <a class="tile {{ 'hl' if loop.index == 1 }}" href="{{ url_for('books.library', category=cat) }}">
-        <span class="tile-ic" aria-hidden="true">{{ cat|category_icon }}</span>
-        <span class="name">{{ cat }}</span><span class="num">{{ n }}<small>books</small></span></a>
+        <span class="tile-left"><span class="name">{{ cat }}</span>{{ shelf_icon(cat) }}</span>
+        <span class="num">{{ n }}<small>books</small></span></a>
       {% endfor %}
     </div>
   </section>

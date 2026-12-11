@@ -20,8 +20,10 @@ class Config:
     DOWNLOAD_COVERS = True          # save cover images locally (offline-friendly cache)
     ENABLE_EXTERNAL_API = os.environ.get("ENABLE_EXTERNAL_API", "1") == "1"
 
-    # Shown in the footer of the sign-in pages
-    CONTACT_EMAIL = os.environ.get("CONTACT_EMAIL", "hello@gardenofwords.app")
+    # "Contact us" details shown in the footer of every page
+    CONTACT_EMAIL = os.environ.get("CONTACT_EMAIL", "hello@gardenofwords.com")
+    CONTACT_PHONE = os.environ.get("CONTACT_PHONE", "0941 234 567")
+    CONTACT_ADDRESS = os.environ.get("CONTACT_ADDRESS", "Linh Xuan Ward, Ho Chi Minh City, Vietnam")
 
     # Business rules
     LENDING_OVERDUE_DAYS = 30

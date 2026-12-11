@@ -70,20 +70,9 @@ def create_app(config_class=Config):
 
     @app.context_processor
     def inject():
-        return {"ReadingStatus": ReadingStatus, "contact_email": app.config.get("CONTACT_EMAIL", ""),
-                "current_year": date.today().year}
-
-    CATEGORY_ICONS = {
-        "psychology": "🧠", "economics": "📈", "history": "🏛️", "literature": "📖", "philosophy": "🦉",
-        "spiritualism": "🪷", "finance": "💰", "ecology": "🌿", "sociology": "👥", "political science": "🗳️",
-        "legal studies": "⚖️", "art": "🎨", "science": "🔬", "biography": "👤", "business": "💼",
-        "fiction": "✒️", "poetry": "🪶", "self-help": "🌱", "technology": "💻", "education": "🎓",
-        "travel": "🧭", "religion": "🕯️", "health": "🩺", "cooking": "🍲", "children": "🧸",
-    }
-
-    @app.template_filter("category_icon")
-    def category_icon(name):
-        return CATEGORY_ICONS.get((name or "").strip().lower(), "📚")
+        return {"ReadingStatus": ReadingStatus, "current_year": date.today().year,
+                "contact": {"email": app.config.get("CONTACT_EMAIL", ""), "phone": app.config.get("CONTACT_PHONE", ""),
+                            "address": app.config.get("CONTACT_ADDRESS", "")}}
 
     @app.template_filter("cover_bg")
     def cover_bg(title):

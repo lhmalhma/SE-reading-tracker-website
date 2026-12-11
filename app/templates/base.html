@@ -26,10 +26,11 @@
         <a href="{{ url_for('discover.discover') }}" class="{{ 'active' if ep.startswith('discover') }}">Discover</a>
         <a href="{{ url_for('main.stats') }}" class="{{ 'active' if ep=='main.stats' }}">Insights</a>
       </div>
-      <form class="search" action="{{ url_for('books.library') }}">{{ icon('search') }}<input name="q" placeholder="Search your books, authors, topics…" value="{{ request.args.get('q','') if ep=='books.library' else '' }}"></form>
+      <form class="search" action="{{ url_for('discover.discover') }}" role="search">{{ icon('search') }}<input name="q" placeholder="Search here" aria-label="Search books" value="{{ request.args.get('q','') if ep=='discover.discover' else '' }}"></form>
       <a class="user-chip" href="{{ url_for('main.settings') }}"><span>{{ current_user.full_name }}</span><span class="avatar">{{ current_user.initials }}</span></a>
     </header>
-    {% block content %}{% endblock %}
+    <div class="page">{% block content %}{% endblock %}</div>
+    {% include "_footer.html" %}
   </main>
 </div>
 {% include "_flashes.html" %}

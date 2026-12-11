@@ -17,11 +17,13 @@ from datetime import datetime, timedelta
 from app.errors import MetadataProviderError
 from app.extensions import db
 from app.models import ApiCache
-from app.domain.text import clean_title, similarity, split_authors, strip_accents
+from app.domain.text import clean_title, similarity, split_authors, strip_accents, normalize_for_search
 from .base import BookMetadata
 from .http import HttpClient
 from .open_library import OpenLibraryProvider
 from .google_books import GoogleBooksProvider
+from .tiki import TikiProvider
+from .goodreads import GoodreadsCovers
 
 log = logging.getLogger(__name__)
 
@@ -46,9 +48,13 @@ class MetadataCache:
 
 class MetadataService:
     MATCH_THRESHOLD = 0.34
+    # Cover images known to be wrong upstream (e.g. a phone screenshot uploaded to Open Library).
+    COVER_BLOCKLIST = ("covers.openlibrary.org/b/id/14813487-",)
 
-    def __init__(self, providers, cache, cover_dir=None, download_covers=True, enabled=True, http=None):
+    def __init__(self, providers, cache, cover_dir=None, download_covers=True, enabled=True, http=None,
+                 cover_sources=None):
         self.providers = providers
+        self.cover_sources = cover_sources or []     # extra cover-only sources (e.g. Goodreads)
         self.cache = cache
         self.cover_dir = cover_dir
         self.download_covers = download_covers
@@ -61,9 +67,11 @@ class MetadataService:
     @classmethod
     def from_config(cls, config):
         http = HttpClient(timeout=config["HTTP_TIMEOUT_SECONDS"], max_retries=config["HTTP_MAX_RETRIES"])
-        providers = [OpenLibraryProvider(http), GoogleBooksProvider(http, config.get("GOOGLE_BOOKS_API_KEY", ""))]
+        providers = [OpenLibraryProvider(http), GoogleBooksProvider(http, config.get("GOOGLE_BOOKS_API_KEY", "")),
+                     TikiProvider(http)]
         return cls(providers, MetadataCache(config["METADATA_CACHE_DAYS"]), config["COVER_CACHE_DIR"],
-                   config["DOWNLOAD_COVERS"], config["ENABLE_EXTERNAL_API"], http)
+                   config["DOWNLOAD_COVERS"], config["ENABLE_EXTERNAL_API"], http,
+                   cover_sources=[GoodreadsCovers(http)])
 
     # ---------- low level: cached call ----------------------------------
     def _cached(self, provider, method, *args, **kwargs):
@@ -133,8 +141,9 @@ class MetadataService:
         """Return the best BookMetadata or None. Raises MetadataProviderError only if
         *every* provider failed (so the caller can tell 'not found' from 'API down')."""
         errors, best, best_score = [], None, 0.0
+        matchers = [p for p in self.providers if getattr(p, "use_for_matching", True)]
         for q_title, q_author in self.candidate_queries(title, author, hint):
-            for provider in self.providers:
+            for provider in matchers:
                 try:
                     results = self._cached(provider, "search", q_title, q_author, limit=5)
                 except MetadataProviderError as exc:
@@ -149,7 +158,7 @@ class MetadataService:
                     return best
         if best and best_score >= self.MATCH_THRESHOLD:
             return best
-        attempts = len(self.candidate_queries(title, author, hint)) * len(self.providers)
+        attempts = len(self.candidate_queries(title, author, hint)) * len(matchers)
         if errors and len(errors) >= attempts:
             raise MetadataProviderError("All metadata providers failed: " + "; ".join(errors[:3]))
         return None
@@ -177,14 +186,61 @@ class MetadataService:
             book.metadata_status = "error"
             return book.metadata_status
         if not meta:
-            # No catalogue match, but an ISBN may still lead to a cover image.
-            book.metadata_status = "ok" if self.cover_from_isbn(book) else "not_found"
+            # No catalogue match, but an ISBN or a looser search may still lead to a cover image.
+            found = self.cover_from_isbn(book) or self.cover_from_free_text(book)
+            book.metadata_status = "ok" if found else "not_found"
             return book.metadata_status
         self.apply(book, meta, overwrite)
         if not book.cover_local and not meta.cover_url:
-            self.cover_from_isbn(book)
+            self.cover_from_isbn(book) or self.cover_from_free_text(book)
         book.metadata_status = "ok"
         return book.metadata_status
+
+    def cover_from_free_text(self, book):
+        """Last resort for covers: plain-text searches ('title author', then 'title' alone) on every
+        provider - Open Library, Google Books and Tiki (Vietnamese editions) - keeping only close matches."""
+        if not (book.id and self.download_covers):
+            return False
+        title = clean_title(book.title)
+        author = (split_authors(book.authors) or [""])[0]
+        queries = [f"{title} {author}".strip(), title] if author else [title]
+        targets = [(title, author)]
+        if book.search_hint:                                 # English original of a translated title
+            h_title, _, h_author = book.search_hint.partition("|")
+            if h_title.strip():
+                queries.append(f"{h_title.strip()} {h_author.strip()}".strip())
+                targets.append((h_title.strip(), author or h_author.strip()))
+        for query in dict.fromkeys(queries):
+            for provider in self.providers + self.cover_sources:
+                try:
+                    results = self._cached(provider, "search_free_text", query, limit=10)
+                except MetadataProviderError:
+                    continue
+                scored = sorted(((max(self.cover_match(r, t, a) for t, a in targets), r)
+                                 for r in results if r.cover_url), key=lambda x: -x[0])
+                for sc, meta in scored[:2]:
+                    if sc < 0.6:
+                        break
+                    name = self.cache_cover(meta.cover_url, f"book_{book.id}")
+                    if name:
+                        book.cover_local, book.cover_url = name, meta.cover_url
+                        return True
+        return False
+
+    @staticmethod
+    def cover_match(meta, title, author):
+        """How sure are we that this search result is the same book? (0..~1.3)"""
+        a, b = normalize_for_search(meta.title), normalize_for_search(title)
+        s = similarity(meta.title, title)
+        if a and b and (a.startswith(b) or b.startswith(a)) and min(len(a), len(b)) >= 0.5 * max(len(a), len(b)):
+            s = max(s, 0.75)
+        if author and meta.authors:
+            surname = strip_accents(author.split()[-1]).lower()
+            if any(surname in strip_accents(x).lower() for x in meta.authors):
+                s += 0.3
+            else:
+                s -= 0.2
+        return s
 
     # ---------- covers by ISBN (ISBN -> publisher record -> cover) ----------
     @staticmethod
@@ -221,6 +277,17 @@ class MetadataService:
                 book.cover_local = name
                 book.cover_url = url.replace("?default=false", "")
                 return True
+        isbn = re.sub(r"[^0-9Xx]", "", book.isbn)
+        for source in self.cover_sources:                     # e.g. Goodreads' ISBN page
+            try:
+                results = self._cached(source, "by_isbn", isbn)
+            except MetadataProviderError:
+                continue
+            for meta in results:
+                name = self.cache_cover(meta.cover_url, f"book_{book.id}")
+                if name:
+                    book.cover_local, book.cover_url = name, meta.cover_url
+                    return True
         return False
 
     def apply(self, book, meta, overwrite=False):
@@ -246,6 +313,8 @@ class MetadataService:
     def cache_cover(self, url, stem):
         """Download a cover once and keep it in static/covers (works offline afterwards)."""
         if not (self.cover_dir and self.http and self.enabled):
+            return None
+        if any(bad in (url or "") for bad in self.COVER_BLOCKLIST):
             return None
         try:
             data, ctype = self.http.get_bytes(url)

@@ -1,0 +1,9 @@
+<footer class="site-footer {{ footer_class|default('') }}">
+  <div class="contact">
+    <b>Contact us</b>
+    <span>📍 {{ contact.address }}</span>
+    <a href="tel:{{ contact.phone|replace(' ', '') }}">📞 {{ contact.phone }}</a>
+    <a href="mailto:{{ contact.email }}">✉ {{ contact.email }}</a>
+  </div>
+  <div class="copy">© {{ current_year }} Garden of Words. All rights reserved.</div>
+</footer>

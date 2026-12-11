@@ -93,7 +93,9 @@ def metadata_search():
         results = current_app.metadata_service().discover(q, limit=8)
     except MetadataProviderError as err:
         return jsonify(error="Book APIs unreachable: " + err.message, results=[]), 502
-    return jsonify(results=[r.to_dict() for r in results])
+    from app.domain.text import normalize_for_search
+    owned = {normalize_for_search(b.title) for b in LibraryService(current_user).all()}
+    return jsonify(results=[dict(r.to_dict(), owned=normalize_for_search(r.title) in owned) for r in results])
 
 
 @bp.get("/stats")

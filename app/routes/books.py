@@ -187,12 +187,12 @@ def import_csv():
 def fetch_missing_covers():
     """Bulk enrichment: fetch metadata/covers for up to 20 books that don't have them yet."""
     svc = current_app.metadata_service()
-    todo = [b for b in current_user.books.all() if not b.cover_src or b.metadata_status != "ok"][:20]
+    todo = [b for b in current_user.books.all() if not b.cover_local][:20]
     results = {"ok": 0, "not_found": 0, "error": 0}
     for book in todo:
         results[svc.enrich(book)] += 1
     db.session.commit()
-    remaining = len([b for b in current_user.books.all() if not b.cover_src])
+    remaining = len([b for b in current_user.books.all() if not b.cover_local])
     flash(f"Updated {results['ok']} books, {results['not_found']} not found, {results['error']} failed "
           f"(API unreachable). {remaining} books still without a cover.", "success" if results["ok"] else "info")
     return redirect(url_for("books.library"))

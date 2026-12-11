@@ -12,10 +12,7 @@
   </a>
   <div class="auth-card">{% block form %}{% endblock %}</div>
 </main>
-<footer class="auth-footer">
-  <span>Contact: <a href="mailto:{{ contact_email }}">{{ contact_email }}</a></span>
-  <span>© {{ current_year }} Garden of Words. All rights reserved.</span>
-</footer>
+{% set footer_class = "on-art" %}{% include "_footer.html" %}
 {% include "_flashes.html" %}
 <script src="{{ url_for('static', filename='js/app.js') }}"></script>
 <script src="{{ url_for('static', filename='js/snow.js') }}"></script>

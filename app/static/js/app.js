@@ -97,7 +97,7 @@
               (m.cover_url ? '<img src="' + esc(m.cover_url) + '" alt="" loading="lazy" onerror="this.remove()">' : '') + '</div>' +
               '<div class="book-meta"><div class="book-title">' + esc(m.title) + '</div>' +
               '<div class="book-author">' + esc((m.authors || []).join(', ') || 'Unknown') + (m.year ? ' · ' + m.year : '') + '</div>' +
-              '<div class="book-foot"><span class="small muted">' + (m.source === 'openlibrary' ? 'Open Library' : 'Google Books') + '</span></div></div></div>';
+              '<div class="book-foot">' + (m.owned ? '<span class="pill finished">In your library</span>' : '<span class="small muted">' + ({ openlibrary: 'Open Library', googlebooks: 'Google Books', tiki: 'Tiki' }[m.source] || m.source) + '</span>') + '</div></div></div>';
           }).join('');
           box.querySelectorAll('.book-card').forEach(function (el) {
             function pick() {

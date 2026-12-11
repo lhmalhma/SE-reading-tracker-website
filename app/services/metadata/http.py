@@ -38,6 +38,20 @@ class HttpClient:
                 time.sleep(self.backoff * (2 ** attempt))
         raise last_error
 
+    BROWSER_UA = ("Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 "
+                  "(KHTML, like Gecko) Chrome/120.0 Safari/537.36")
+
+    def get_text(self, url, params=None):
+        """Fetch an HTML page (used for cover look-ups on sites without a JSON API)."""
+        try:
+            resp = self.session.get(url, params=params, timeout=self.timeout,
+                                    headers={"User-Agent": self.BROWSER_UA, "Accept-Language": "en"})
+        except requests.RequestException as exc:
+            raise MetadataProviderError(f"Network error calling {url}: {exc.__class__.__name__}")
+        if resp.status_code != 200:
+            raise MetadataProviderError(f"{url} answered HTTP {resp.status_code}")
+        return resp.text
+
     def get_bytes(self, url, max_bytes=3_000_000):
         try:
             resp = self.session.get(url, timeout=self.timeout, stream=True)
