@@ -266,26 +266,26 @@ details.more summary{cursor:pointer;color:var(--yellow);font-size:13px;margin:6p
 .add-dialog:not(.manual) .manual-only{display:none}
 .add-dialog .row .btn{margin-left:8px}
 
-/* ===== Compact density: more on screen, less scrolling ===== */
-body{font-size:13px}
-h1{font-size:21px} h2{font-size:16px} h3{font-size:14px}
-.shell{background:linear-gradient(90deg,var(--side) 64px,var(--app) 64px)}
-.sidebar{width:64px;padding:14px 0;gap:4px}
+/* ===== Density: fits a lot on screen while staying readable ===== */
+body{font-size:16px}
+h1{font-size:24px} h2{font-size:18px} h3{font-size:16px}
+.shell{background:linear-gradient(90deg,var(--side) 78px,var(--app) 78px)}
+.sidebar{width:78px;padding:16px 0;gap:8px}
 .sidebar .logo{margin-bottom:14px}
-.sidebar .logo svg{width:32px;height:28px}
-.side-link{width:40px;height:40px;border-radius:10px}
-.side-link svg{width:19px;height:19px}
-.side-link.active::before{left:-12px;height:22px}
-.side-link .tip{left:48px}
+.sidebar .logo svg{width:46px;height:40px}
+.side-link{width:52px;height:52px;border-radius:12px}
+.side-link svg{width:27px;height:27px}
+.side-link.active::before{left:-13px;height:28px}
+.side-link .tip{left:60px}
 .main{padding:8px 22px 18px}
 .topbar{gap:22px;margin-bottom:12px;padding-top:6px}
-.tabs{gap:24px}.tabs a{font-size:13px}
-.search{max-width:320px}.search input{padding:7px 8px;font-size:13px}
-.avatar{width:32px;height:32px;font-size:12px}
-.avatar.santa::before{width:36px;height:25px;top:-14px;left:-3px}
-.has-cat h1::after{width:42px;height:34px;margin-left:8px}
+.tabs{gap:28px}.tabs a{font-size:16px}
+.search{max-width:360px}.search input{padding:9px;font-size:14.5px}
+.avatar{width:38px;height:38px;font-size:13.5px}
+.avatar.santa::before{width:42px;height:29px;top:-16px;left:-4px}
+.has-cat h1::after{width:56px;height:46px;margin-left:10px}
 
-.grid-home{grid-template-columns:minmax(0,1fr) 290px;gap:20px}
+.grid-home{grid-template-columns:minmax(0,1fr) 320px;gap:20px}
 .section{margin-bottom:14px}
 .section-head{margin-bottom:8px}
 .card{padding:14px}
@@ -296,39 +296,39 @@ input,select,textarea{padding:7px 10px}
 .filters{margin-bottom:12px}
 
 /* small covers, many per row */
-.books-row{grid-template-columns:repeat(auto-fill,minmax(106px,1fr));gap:10px}
+.books-row{grid-template-columns:repeat(auto-fill,minmax(138px,1fr));gap:12px}
 .book-card{padding:6px 6px 7px}
 .book-meta{padding-top:5px;gap:1px}
-.book-title{font-size:11.5px}.book-author{font-size:10.5px}
-.book-foot{padding-top:3px;font-size:10px}
-.book-foot .btn.sm{padding:3px 8px;font-size:11px}
-.stars{font-size:10.5px}
-.pill{padding:2px 7px;font-size:10px}
+.book-title{font-size:14.5px;font-weight:600}.book-author{font-size:12.5px}
+.book-foot{padding-top:4px;font-size:12px}
+.book-foot .btn.sm{padding:5px 11px;font-size:12.5px}
+.stars{font-size:13px}
+.pill{padding:3px 9px;font-size:11.5px}
 
 /* Home: every shelf of covers uses the same card width */
-.reading-list,.grid-home .books-row{grid-template-columns:repeat(auto-fill,minmax(106px,1fr));gap:10px}
+.reading-list,.grid-home .books-row{grid-template-columns:repeat(auto-fill,minmax(138px,1fr));gap:12px}
 .reading-card{padding:6px 6px 7px;gap:3px;border-radius:10px}
-.ri-title{font-size:11.5px;-webkit-line-clamp:1;margin-top:2px}
-.reading-card .book-author{font-size:10.5px}
-.ri-edit summary{font-size:10.5px}
+.ri-title{font-size:14.5px;-webkit-line-clamp:2;margin-top:3px}
+.reading-card .book-author{font-size:12.5px}
+.ri-edit summary{font-size:12px}
 .ri-edit form{flex-direction:column;gap:4px;margin-top:4px}
 
 .tiles{gap:8px}
-.tile{min-height:60px;padding:8px 12px}
+.tile{min-height:70px;padding:10px 14px}
 .tile .tile-left{gap:2px}
-.tile .name{font-size:13px}
-.tile .num{font-size:17px}
-.tile .num small{font-size:9px}
-.shelf-ic{width:24px;height:24px}
+.tile .name{font-size:16px}
+.tile .num{font-size:21px}
+.tile .num small{font-size:11px}
+.shelf-ic{width:29px;height:29px}
 
 .widget{padding:11px 12px;margin-bottom:10px}
 .widget .section-head{margin-bottom:6px!important}
 .ring{width:80px;height:80px}.ring > div{width:62px;height:62px}.ring b{font-size:17px}
 .week .d{height:26px;border-radius:6px}
 .mini-list{gap:6px}
-.mini .cover{width:28px}
-.mini .t{font-size:11.5px;line-height:1.2;display:-webkit-box;-webkit-line-clamp:1;-webkit-box-orient:vertical;overflow:hidden}
-.mini .small{font-size:10.5px}
+.mini .cover{width:38px}
+.mini .t{font-size:13.5px;line-height:1.2;display:-webkit-box;-webkit-line-clamp:1;-webkit-box-orient:vertical;overflow:hidden}
+.mini .small{font-size:12px}
 
 /* other pages */
 .kpis{gap:10px;margin-bottom:12px}.kpi{padding:11px 13px}.kpi .v{font-size:20px;margin-top:2px}
@@ -336,23 +336,23 @@ input,select,textarea{padding:7px 10px}
 .hbar{margin-bottom:6px;font-size:12px}
 .detail{grid-template-columns:180px 1fr;gap:22px}.detail .cover{width:180px}
 textarea{min-height:64px}
-.tbl td{padding:5px 8px}.tbl .cover{width:30px}
+.tbl{font-size:15px}.tbl th{font-size:13px}.tbl td{padding:8px}.tbl .cover{width:56px}
 .site-footer{margin-top:16px;padding-top:10px;font-size:11.5px}
 .site-footer.on-art{margin:0;padding:8px 22px}
 
 /* sign-in / register fit on one screen */
 .auth-center{gap:12px;padding:16px}
 .auth-brand{gap:4px}
-.auth-logo svg{width:60px;height:52px}
-.auth-name{font-size:clamp(28px,4vw,40px)}
+.auth-logo svg{width:88px;height:75px}
+.auth-name{font-size:clamp(38px,5vw,56px)}
 .auth-card{width:min(360px,100%);padding:18px 24px 16px}
-.auth-card h1{font-size:18px;margin-bottom:12px}
+.auth-card h1{font-size:22px;margin-bottom:12px}
 .auth-card .field input{padding:8px 11px}
 .auth-card .btn.primary{padding:9px}
 .auth-alt{margin-top:10px}
 
 @media (max-width:1100px){.grid-home{grid-template-columns:1fr}.detail{grid-template-columns:1fr}}
 @media (max-width:700px){.shell{background:var(--app)}.main{padding:12px}}
-/* "Recently added": exactly one row, as many books as the window is wide */
-.grid-home .books-row{grid-template-rows:auto;grid-auto-rows:0;row-gap:0;overflow:hidden;padding-top:4px;margin-top:-4px}
-.grid-home .books-row > :nth-child(n){min-height:0}
+/* "Continue reading" and "Recently added": exactly one row, as many books as the window is wide */
+.grid-home .reading-list,.grid-home .books-row{grid-template-rows:auto;grid-auto-rows:0;row-gap:0;overflow:hidden;padding-top:4px;margin-top:-4px}
+.grid-home .reading-list > :nth-child(n),.grid-home .books-row > :nth-child(n){min-height:0}

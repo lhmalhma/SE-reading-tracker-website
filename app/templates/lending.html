@@ -7,8 +7,8 @@
 {% if loans %}
 <table class="tbl"><tr><th></th><th>Book</th><th>Borrower</th><th>Date</th><th></th></tr>
 {% for l in loans %}
-<tr><td style="width:50px"><div style="width:38px">{{ cover(l.book) }}</div></td>
-<td><a href="{{ url_for('books.detail', book_id=l.book.id) }}">{{ l.book.title }}</a><div class="small muted">{{ l.book.authors }}</div></td>
+<tr><td style="width:72px">{{ cover(l.book) }}</td>
+<td><a href="{{ url_for('books.detail', book_id=l.book.id) }}"><b>{{ l.book.title }}</b></a><div class="small muted">{{ l.book.authors }}</div></td>
 <td>{{ l.borrower_name }}{% if l.borrower_email %}<div class="small"><a class="link-y" href="mailto:{{ l.borrower_email }}?subject=Book: {{ l.book.title }}">{{ l.borrower_email }}</a></div>{% endif %}</td>
 <td>{{ l.lent_on.strftime('%d %b %Y') if l.lent_on else 'unknown' }}</td>
 <td><form method="post" action="{{ url_for('books.return_book', book_id=l.book.id) }}">{{ csrf() }}<button class="btn sm primary">Returned</button></form></td></tr>
