@@ -37,21 +37,12 @@ class AuthService:
         return email
 
     @staticmethod
-    def ensure_unique(email, phone, exclude_user_id=None):
+    def ensure_unique(email, phone):
         """One email and one phone number belong to exactly one account."""
-        q = User.query.filter(User.id != exclude_user_id) if exclude_user_id else User.query
-        if q.filter_by(email=email).first():
+        if User.query.filter_by(email=email).first():
             raise ValidationError("An account with this email already exists.")
-        if phone and q.filter_by(phone=phone).first():
+        if phone and User.query.filter_by(phone=phone).first():
             raise ValidationError("An account with this phone number already exists.")
-
-    @classmethod
-    def update_contact(cls, user, email, phone):
-        email, phone = cls.validate_email(email), cls.validate_phone(phone)
-        cls.ensure_unique(email, phone, exclude_user_id=user.id)
-        user.email, user.phone = email, phone
-        db.session.commit()
-        return user
 
     @classmethod
     def validate_password(cls, password):

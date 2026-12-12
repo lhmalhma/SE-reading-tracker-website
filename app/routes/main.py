@@ -68,10 +68,9 @@ def settings():
                 name = " ".join(request.form.get("full_name", "").split())
                 if not name:
                     raise ValidationError("Name cannot be empty.")
-                AuthService.update_contact(current_user, request.form.get("email"), request.form.get("phone"))
-                current_user.full_name = name
+                current_user.full_name = name      # email / phone are fixed: they identify the account
                 db.session.commit()
-                flash("Account details saved.", "success")
+                flash("Name saved.", "success")
             elif action == "profile":
                 goal = int(request.form.get("yearly_goal") or 0)
                 if not 1 <= goal <= 500:

@@ -66,3 +66,10 @@ def test_add_from_discover_returns_to_search(client):
                                         "current_page": "10", "next": "/discover?q=dune"})
     assert r.headers["Location"].endswith("/discover?q=dune")
     assert "Dune" in client.get("/library").get_data(as_text=True)
+
+
+def test_settings_changes_name_but_never_email_or_phone(client, user):
+    before = (user.email, user.phone)
+    client.post("/settings", data={"action": "account", "full_name": "New Name",
+                                   "email": "other@x.com", "phone": "0999999999"})
+    assert (user.full_name, user.email, user.phone) == ("New Name",) + before

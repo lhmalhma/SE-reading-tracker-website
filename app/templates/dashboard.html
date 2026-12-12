@@ -5,14 +5,14 @@
 <div>
   <div class="section">
     <h1>Hello, {{ current_user.full_name }}</h1>
-    <p class="muted" style="margin:6px 0 0">{{ total }} books in your library · {{ counts.reading }} in progress · {{ counts.finished }} finished</p>
+    <p class="muted" style="margin:2px 0 0">{{ total }} books in your library · {{ counts.reading }} in progress · {{ counts.finished }} finished</p>
   </div>
 
   <section class="section">
     <div class="section-head"><h2>Continue reading</h2><a class="link-y" href="{{ url_for('books.library', status='reading') }}">Show all</a></div>
     {% if reading %}
     <div class="reading-list">
-      {% for b in reading[:5] %}
+      {% for b in reading[:8] %}
       <div class="reading-card">
         <a href="{{ url_for('books.detail', book_id=b.id) }}">{{ cover(b) }}</a>
         <a href="{{ url_for('books.detail', book_id=b.id) }}" class="ri-title" title="{{ b.title }}">{{ b.title }}</a>
@@ -44,7 +44,7 @@
 
   <section class="section">
     <div class="section-head"><h2>Recently added</h2><a class="link-y" href="{{ url_for('books.library') }}">Show all</a></div>
-    <div class="books-row">{% for b in recent[:6] %}{{ book_card(b, added=True) }}{% endfor %}</div>
+    <div class="books-row">{% for b in recent %}{{ book_card(b, added=True) }}{% endfor %}</div>
   </section>
 </div>
 
@@ -72,7 +72,7 @@
   <div class="widget">
     <div class="section-head" style="margin-bottom:10px"><h3>Recently finished</h3><a class="link-y" href="{{ url_for('books.library', status='finished') }}">All</a></div>
     <div class="mini-list">
-      {% for b in recently_finished %}
+      {% for b in recently_finished[:4] %}
       <a class="mini" href="{{ url_for('books.detail', book_id=b.id) }}">{{ cover(b) }}<div class="grow"><div class="t">{{ b.title }}</div>
         <div class="small muted">{{ b.finished_at.strftime('%d %b %Y') }}</div></div>{{ stars(b.rating) }}</a>
       {% else %}<span class="muted small">No finished books yet.</span>{% endfor %}
@@ -82,7 +82,7 @@
   <div class="widget">
     <div class="section-head" style="margin-bottom:10px"><h3>Lent to friends</h3><a class="link-y" href="{{ url_for('main.lending') }}">Manage</a></div>
     <div class="mini-list">
-      {% for l in loans %}
+      {% for l in loans[:3] %}
       <a class="mini" href="{{ url_for('books.detail', book_id=l.book.id) }}">{{ cover(l.book) }}<div class="grow"><div class="t">{{ l.book.title }}</div>
         <div class="small muted">{{ l.borrower_name }}{% if l.lent_on %} · {{ l.lent_on.strftime('%d %b %Y') }}{% endif %}</div></div></a>
       {% else %}<span class="muted small">All your books are at home.</span>{% endfor %}

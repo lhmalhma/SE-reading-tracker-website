@@ -20,7 +20,7 @@
   <button class="btn primary">Search</button>{% if args %}<a class="btn ghost" href="{{ url_for('books.library') }}">Reset</a>{% endif %}
 </form>
 
-{% if books %}<div class="books-row" style="grid-template-columns:repeat(auto-fill,minmax(140px,1fr))">{% for b in books %}{{ book_card(b) }}{% endfor %}</div>
+{% if books %}<div class="books-row">{% for b in books %}{{ book_card(b) }}{% endfor %}</div>
 {% else %}<div class="card flat empty">No books match your search.<br><br>
   <a class="btn primary" href="{{ url_for('discover.discover', q=args.get('q','')) }}">Search “{{ args.get('q','') }}” online instead</a></div>{% endif %}
 {% endblock %}

@@ -6,9 +6,10 @@
   <div class="card span-6"><h3 style="margin-bottom:14px">Account</h3>
     <form method="post">{{ csrf() }}<input type="hidden" name="action" value="account">
       <div class="field"><label>Full name</label><input name="full_name" value="{{ current_user.full_name }}" required></div>
-      <div class="field"><label>Email (sign-in)</label><input type="email" name="email" value="{{ current_user.email }}" required></div>
-      <div class="field"><label>Phone (sign-in)</label><input name="phone" type="tel" inputmode="numeric" pattern="[0-9]{10}" minlength="10" maxlength="10" data-digits required placeholder="10 digits, e.g. 0901234567" title="Exactly 10 digits, numbers only" value="{{ current_user.phone or '' }}"></div>
-      <button class="btn primary">Save account</button></form>
+      <div class="field"><label>Email (sign-in)</label><input value="{{ current_user.email }}" disabled></div>
+      <div class="field"><label>Phone (sign-in)</label><input value="{{ current_user.phone or '—' }}" disabled></div>
+      <p class="small muted" style="margin:-4px 0 12px">Each email and phone number belongs to one account, so they can't be changed.</p>
+      <button class="btn primary">Save name</button></form>
     <h3 style="margin:26px 0 14px">Reading goal</h3>
     <form method="post">{{ csrf() }}<input type="hidden" name="action" value="profile">
       <div class="field"><label>Books I want to finish this year</label><input type="number" name="yearly_goal" min="1" max="500" value="{{ current_user.yearly_goal }}"></div>

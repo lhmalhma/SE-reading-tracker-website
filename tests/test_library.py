@@ -139,13 +139,3 @@ def test_statistics(user):
     assert s.average_rating() == 5
     assert s.reader_profile()["top_category"] == "Psychology"
 
-
-def test_update_contact_keeps_email_and_phone_unique(app):
-    a = AuthService.register("A", "a@x.com", "Secret123", "0911111111")
-    AuthService.register("B", "b@x.com", "Secret123", "0922222222")
-    with pytest.raises(ValidationError):
-        AuthService.update_contact(a, "b@x.com", "0911111111")
-    with pytest.raises(ValidationError):
-        AuthService.update_contact(a, "a@x.com", "0922222222")
-    AuthService.update_contact(a, "New@X.com", "0933333333")
-    assert (a.email, a.phone) == ("new@x.com", "0933333333")
