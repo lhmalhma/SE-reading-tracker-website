@@ -1,4 +1,4 @@
-# Shelfwise – Digital Library & Reading Tracker
+# Garden of words – Digital Library & Reading Tracker
 
 Mini-project **Problem 1.5 – Digital Library and Reading Tracker** (Software Engineering, HCMIU).
 An English-language web application, written in **Python (OOP) + Flask + SQLite**, that lets each user:
@@ -43,7 +43,7 @@ Open **http://127.0.0.1:5000** in your browser.
 
 | Account | Sign-in | Password |
 |---|---|---|
-| Minh Anh (demo, 116 books) | `minhanh@shelfwise.demo` or phone `0901234567` | `MinhAnh2026` |
+| Minh Anh (demo, 116 books) | `minhanh@shelfwise.demo` or phone `0941022706` | `MinhAnh2026` |
 | Guest Reader (separate library) | `guest@shelfwise.demo` or phone `0912345678` | `Guest2026` |
 
 You can also create new accounts on the **Create an account** page – each account gets its own empty library.
