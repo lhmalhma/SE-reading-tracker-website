@@ -356,3 +356,14 @@ textarea{min-height:64px}
 /* "Continue reading" and "Recently added": exactly one row, as many books as the window is wide */
 .grid-home .reading-list,.grid-home .books-row{grid-template-rows:auto;grid-auto-rows:0;row-gap:0;overflow:hidden;padding-top:4px;margin-top:-4px}
 .grid-home .reading-list > :nth-child(n),.grid-home .books-row > :nth-child(n){min-height:0}
+
+/* Insights: "Library by subject" fills its card, one grouped row per subject */
+.subjects{display:flex;flex-direction:column}
+.subject-list{flex:1;display:flex;flex-direction:column;justify-content:space-between;gap:10px}
+.subject{display:flex;align-items:center;gap:14px;flex:1}
+.subject-ic{width:46px;height:46px;flex:none;display:grid;place-items:center;border-radius:12px;background:#1b3233;color:var(--c)}
+.subject-ic .shelf-ic{width:28px;height:28px;color:inherit;opacity:1}
+.subject-head{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:6px;font-size:17px;font-weight:600}
+.subject-head b{font-size:19px}.subject-head small{font-weight:400;font-size:12.5px}
+.subject .track{height:12px;background:#1b3233;border-radius:12px;overflow:hidden}
+.subject .track i{display:block;height:100%;border-radius:12px;background:var(--c)}

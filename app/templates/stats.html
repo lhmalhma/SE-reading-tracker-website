@@ -13,24 +13,30 @@
 
 <div class="stats-grid">
   <div class="card span-8">
-    <div class="section-head"><h3>Books finished per month · {{ goal.year }}</h3></div>
+    <div class="section-head"><h2>Books finished per month · {{ goal.year }}</h2></div>
     {% set fm = (finished_months|map(attribute=1)|max) or 1 %}
     <div class="bars">{% for m, n in finished_months %}<div class="b"><em>{{ n if n }}</em><i class="{{ 'dim' if loop.index0 > today.month - 1 }}" style="height:{{ (100*n/fm)|round }}%"></i>{{ m }}</div>{% endfor %}</div>
   </div>
   <div class="card span-4">
-    <h3 style="margin-bottom:16px">Reading status</h3>
+    <h2 style="margin-bottom:16px">Reading status</h2>
     {% set st = [('Finished', counts.finished, 'var(--green)'), ('Reading', counts.reading, 'var(--yellow)'), ('Want to read', counts.want_to_read, 'var(--blue)'), ('Paused', counts.abandoned, 'var(--red)')] %}
     {% set sm = (st|map(attribute=1)|max) or 1 %}
     {% for name, n, color in st %}<div class="hbar" style="grid-template-columns:96px 1fr 30px"><span>{{ name }}</span><div class="track"><i style="width:{{ 100*n/sm }}%;background:{{ color }}"></i></div><span class="muted">{{ n }}</span></div>{% endfor %}
   </div>
 
-  <div class="card span-6">
-    <h3 style="margin-bottom:14px">Library by subject</h3>
+  <div class="card span-6 subjects">
+    <h2 style="margin-bottom:12px">Library by subject</h2>
     {% set items = categories[:6] %}
-    {% for name, n in items %}<div class="hbar" style="grid-template-columns:150px 1fr 30px"><span class="row" style="gap:8px">{{ shelf_icon(name, 'shelf-ic sm') }}{{ name }}</span><div class="track"><i style="width:{{ 100*n/(items[0][1] or 1) }}%;background:{{ palette[loop.index0 % 10] }}"></i></div><span class="muted">{{ n }}</span></div>{% endfor %}
+    <div class="subject-list">
+    {% for name, n in items %}<div class="subject" style="--c:{{ palette[loop.index0 % 10] }}">
+      <span class="subject-ic">{{ shelf_icon(name, 'shelf-ic') }}</span>
+      <div class="grow"><div class="subject-head"><span>{{ name }}</span><span><b>{{ n }}</b> <small class="muted">books</small></span></div>
+      <div class="track"><i style="width:{{ 100*n/(items[0][1] or 1) }}%"></i></div></div>
+    </div>{% endfor %}
+    </div>
   </div>
   <div class="card span-6">
-    <h3 style="margin-bottom:12px">Your top-rated books</h3>
+    <h2 style="margin-bottom:16px">Your top-rated books</h2>
     <div class="mini-list">{% for b in top_rated %}<a class="mini" href="{{ url_for('books.detail', book_id=b.id) }}">{{ cover(b) }}<div class="grow"><div class="t">{{ b.title }}</div><div class="small muted">{{ b.authors }}</div></div>{{ stars(b.rating) }}</a>{% else %}<span class="muted">Rate some books to see them here.</span>{% endfor %}</div>
   </div>
 </div>

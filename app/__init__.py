@@ -69,14 +69,12 @@ def create_app(config_class=Config):
     from app.domain.reading_status import ReadingStatus
 
     # A Christmas cat sticker next to each page heading (every page except sign-in)
-    PAGE_CATS = {"main.dashboard": "tree", "books.library": "giftbox", "discover.discover": "elf",
+    PAGE_CATS = {"auth.login": "santa", "main.dashboard": "tree", "books.library": "giftbox", "discover.discover": "elf",
                  "main.stats": "scarf", "main.lending": "bow", "main.settings": "antlers",
                  "books.detail": "reindeer", "books.edit": "grinch", "books.import_csv": "santa",
                  "auth.register": "elf", "auth.forgot_password": "santa", "auth.reset_password": "bow"}
 
     def page_cat():
-        if request.endpoint == "auth.login":
-            return None
         return "/static/img/cats/%s.png" % PAGE_CATS.get(request.endpoint, "xmastree")
 
     @app.context_processor
